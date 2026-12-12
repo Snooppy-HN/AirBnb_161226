@@ -1,0 +1,1078 @@
+/* =====================================================
+   1. HEADER - LOGO
+===================================================== */
+
+.brand-logo {
+  text-decoration: none !important;
+  gap: 2px;
+}
+
+.brand-wordmark {
+  font-family: "Arial Rounded MT Bold", "Trebuchet MS", Arial, sans-serif;
+  font-size: 1.75rem;
+  font-weight: 800;
+  letter-spacing: -1.2px;
+  line-height: 1;
+}
+
+.header-home-link {
+  position: relative;
+  text-decoration: none !important;
+  padding-bottom: 0.5rem;
+}
+
+.header-home-link::after {
+  content: "";
+  position: absolute;
+  left: 1rem;
+  right: 1rem;
+  bottom: 0.2rem;
+  height: 2px;
+  background-color: currentColor;
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 0.25s ease;
+}
+
+.header-home-link:hover::after,
+.header-home-link:focus-visible::after {
+  transform: scaleX(1);
+}
+
+.header-host-link {
+  color: #ffffff;
+  transition: color 0.2s ease;
+}
+
+.room-name:hover,
+.header-host-link:hover {
+  color: #ff385c !important;
+}
+
+/* =====================================================
+   2. SEARCH - FILTER
+===================================================== */
+
+.hero-search {
+  background: #ff385c;
+  color: white;
+}
+
+.search-pill {
+  position: relative;
+  padding: 6px;
+  overflow: visible;
+}
+
+.filter-pill:hover {
+  border-color: #222 !important;
+}
+
+.tick-room:hover {
+  color: #ff385c !important;
+  text-decoration-color: #ff385c !important;
+}
+
+/* =====================================================
+   3. LOCATION SEARCH
+===================================================== */
+
+.location-search-col {
+  position: relative;
+  z-index: 30;
+}
+
+.location-search {
+  position: relative;
+  width: 100%;
+  z-index: 30;
+}
+
+.location-label {
+  display: block;
+  margin-bottom: 2px;
+  color: #222;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.location-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.location-search-input {
+  width: 100%;
+  height: 22px;
+  min-width: 0;
+  padding: 0 28px 0 0;
+  border: none;
+  outline: none;
+  box-shadow: none;
+  background: transparent;
+  color: #222;
+  font-size: 13px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+}
+
+.location-search-input::placeholder {
+  color: #717171;
+  opacity: 1;
+}
+
+.location-search-input:focus {
+  outline: none;
+  border: none;
+  box-shadow: none;
+}
+
+.location-search-input::-webkit-search-cancel-button {
+  cursor: pointer;
+  width: 16px;
+  height: 16px;
+}
+
+.location-dropdown {
+  display: none;
+  position: absolute;
+  top: calc(100% + 14px);
+  left: -18px;
+  width: max(100%, 370px);
+  max-width: min(420px, calc(100vw - 24px));
+  max-height: 360px;
+  overflow-y: auto;
+  padding: 12px 10px;
+  background: #fff;
+  border: 1px solid rgba(0, 0, 0, 0.04);
+  border-radius: 24px;
+  box-shadow:
+    0 8px 24px rgba(0, 0, 0, 0.12),
+    0 2px 6px rgba(0, 0, 0, 0.04);
+  z-index: 1100;
+}
+
+.location-search:has(.location-search-input:focus:not(:placeholder-shown))
+  .location-dropdown {
+  display: block;
+}
+
+.location-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 47px;
+  padding: 7px 10px;
+  border-radius: 12px;
+  background: transparent;
+  cursor: pointer;
+  transition: background-color 0.18s ease;
+}
+
+.location-option:hover {
+  background: #f7f7f7;
+}
+
+.location-option-icon {
+  width: 37px;
+  height: 37px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #e7e7e7;
+  border-radius: 9px;
+  background: #f2f2f2;
+  color: #333;
+  font-size: 15px;
+}
+
+.location-option:hover .location-option-icon {
+  background: #eaeaea;
+}
+
+.location-option-text {
+  display: block;
+  overflow: hidden;
+  color: #444;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.location-dropdown::-webkit-scrollbar {
+  width: 5px;
+}
+
+.location-dropdown::-webkit-scrollbar-thumb {
+  background: #ddd;
+  border-radius: 10px;
+}
+
+.location-dropdown::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* =====================================================
+   4. BUTTON COMMON
+===================================================== */
+
+.btn-ab {
+  background: linear-gradient(90deg, #e61e4d, #d70466);
+  color: #fff;
+  border: 0;
+  font-weight: 600;
+  border-radius: 0.5rem;
+  padding: 0.8rem;
+}
+
+.btn-ab:hover {
+  color: #fff;
+  filter: brightness(0.93);
+}
+
+.btn-ab:disabled {
+  background: #ccc;
+}
+
+.btn-outline-ink {
+  border: 1px solid #222;
+  color: #222;
+  font-weight: 600;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.btn-outline-ink:hover {
+  background: #f7f7f7;
+  color: #222;
+}
+
+/* =====================================================
+   5. REGISTER PAGE - LAYOUT
+===================================================== */
+
+.register-page-row {
+  min-height: calc(100vh - 78px);
+  background-image: url("/bg-register.jpg");
+  background-size: cover;
+  background-position: center;
+}
+
+.register-visual {
+  min-height: 760px;
+  position: relative;
+}
+
+.register-visual::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(10, 18, 26, 0.04) 12%,
+    rgba(10, 18, 26, 0.12) 48%,
+    rgba(10, 18, 26, 0.62) 100%
+  );
+  pointer-events: none;
+}
+
+.register-visual > div:first-child {
+  z-index: 1;
+}
+
+.register-caption {
+  z-index: 1;
+  left: 13%;
+  right: 8%;
+  bottom: 30%;
+  max-width: 620px;
+}
+
+.register-caption h2 {
+  max-width: 7em;
+  margin-bottom: 18px;
+  font-size: clamp(32px, 4.3vw, 58px);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -1.5px;
+}
+
+.register-caption p {
+  max-width: 17em;
+  margin-bottom: 24px;
+  color: rgba(255, 255, 255, 0.92);
+  font-size: clamp(15px, 1.7vw, 21px);
+  line-height: 1.45;
+}
+
+.register-hero-bar {
+  width: 92px;
+  height: 4px;
+}
+
+/* =====================================================
+   6. REGISTER FORM - CONTAINER
+===================================================== */
+
+.register-form-wrap {
+  min-height: 100%;
+}
+
+.register-form {
+  width: min(100%, 460px);
+  z-index: 1;
+}
+
+.register-title {
+  color: #222;
+  font-size: clamp(30px, 3vw, 42px);
+  font-weight: 750;
+  letter-spacing: -1.5px;
+}
+
+.register-lead {
+  color: #666;
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+/* =====================================================
+   7. REGISTER FORM - INPUT
+===================================================== */
+
+.register-field-icon {
+  position: absolute;
+  top: 50%;
+  left: 20px;
+  z-index: 2;
+  transform: translateY(-50%);
+  color: #222;
+  font-size: 18px;
+  pointer-events: none;
+}
+
+.register-control {
+  width: 100%;
+  height: 50px;
+  padding: 10px 14px 10px 56px;
+  border: 1px solid #e1e1e1;
+  border-radius: 28px;
+  background-color: #fff;
+  color: #222;
+  font-size: 15px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.045);
+  transition:
+    border-color 0.18s ease,
+    box-shadow 0.18s ease;
+}
+
+.register-control::placeholder {
+  color: #717171;
+}
+
+.register-control:hover {
+  border-color: #bdbdbd;
+}
+
+.register-control:focus {
+  border-color: #ff385c;
+  background-color: #fff;
+  box-shadow: 0 0 0 0.2rem rgba(255, 56, 92, 0.12);
+  outline: 0;
+}
+
+.register-form input[type="date"].register-control {
+  padding-right: 12px;
+  cursor: pointer;
+}
+
+.register-form .position-relative.mb-3 {
+  margin-bottom: 15px !important;
+}
+
+/* =====================================================
+   8. REGISTER FORM - GENDER
+===================================================== */
+
+.register-form .gender-option {
+  width: 100%;
+  min-width: 0;
+  height: 50px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 10px 8px;
+
+  border: 1px solid #e1e1e1;
+  border-radius: 28px;
+
+  background-color: #fff;
+  color: #444;
+
+  font-size: 15px;
+  font-weight: 600;
+
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.045);
+
+  transition:
+    color 0.2s ease,
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.register-form .gender-option i {
+  font-size: 16px;
+}
+
+.register-form .gender-option:hover {
+  color: #ff385c;
+  background-color: #fff6f8;
+  border-color: #ff385c;
+}
+
+.register-form .btn-check:checked + .gender-option {
+  color: #fff;
+  background-color: #ff385c;
+  border-color: #ff385c;
+  box-shadow: 0 4px 12px rgba(255, 56, 92, 0.18);
+}
+
+.register-form .btn-check:focus-visible + .gender-option {
+  outline: 3px solid rgba(255, 56, 92, 0.2);
+  outline-offset: 2px;
+}
+
+/* =====================================================
+   9. REGISTER FORM - CHECKBOX TERMS
+===================================================== */
+
+.register-check {
+  width: 22px;
+  height: 22px;
+
+  border-radius: 6px;
+  border-color: #bbb;
+
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.register-check:checked {
+  background-color: #ff385c;
+  border-color: #ff385c;
+}
+
+.register-check:focus {
+  border-color: #ff385c;
+  box-shadow: 0 0 0 0.2rem rgba(255, 56, 92, 0.12);
+}
+
+/* =====================================================
+   10. REGISTER FORM - LINKS
+===================================================== */
+
+.register-link {
+  color: #ff385c;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.register-link:hover {
+  color: #e31c5f;
+}
+
+/* =====================================================
+   11. REGISTER FORM - BUTTON
+===================================================== */
+
+.register-submit {
+  width: 100%;
+  min-height: 52px;
+  border: 0;
+  border-radius: 30px;
+  background: linear-gradient(100deg, #ff385c, #e31c5f);
+  color: #fff;
+  font-size: 17px;
+  font-weight: 700;
+  box-shadow: 0 6px 16px rgba(255, 56, 92, 0.24);
+  transition:
+    filter 0.18s ease,
+    transform 0.18s ease,
+    box-shadow 0.18s ease;
+}
+
+.register-submit:hover {
+  color: #fff;
+  filter: brightness(0.97);
+  transform: translateY(-1px);
+  box-shadow: 0 9px 20px rgba(227, 28, 95, 0.25);
+}
+
+.register-submit:active {
+  transform: translateY(0);
+}
+
+.register-submit:disabled {
+  background: #ccc;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+/* =====================================================
+   12. REGISTER FORM - SOCIAL BUTTON
+===================================================== */
+
+.register-social {
+  width: 88px;
+  height: 48px;
+  padding: 0;
+  border: 1px solid #ececec;
+  border-radius: 30px;
+  background: #fafafa;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.045);
+  transition:
+    background-color 0.18s ease,
+    box-shadow 0.18s ease,
+    transform 0.18s ease;
+}
+
+.register-social:hover {
+  background-color: #fff;
+  border-color: #ddd;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
+  transform: translateY(-1px);
+}
+
+/* =====================================================
+   13. REGISTER FORM - DECORATION
+===================================================== */
+
+.register-decoration {
+  z-index: 0;
+  pointer-events: none;
+}
+
+.register-decoration-top {
+  width: 190px;
+  height: 190px;
+  top: 0;
+  right: 0;
+  transform: translate(45%, -45%);
+}
+
+.register-decoration-bottom {
+  width: 300px;
+  height: 300px;
+  right: 0;
+  bottom: 0;
+  transform: translate(45%, 45%);
+}
+
+/* =====================================================
+   14. LOGIN PAGE
+===================================================== */
+
+.login-page-row {
+  min-height: calc(100vh - 78px);
+  background-image: url("/bg-login.jpg");
+  background-size: cover;
+  background-position: center;
+}
+
+.login-form {
+  width: min(100%, 460px);
+}
+
+.login-form .position-relative.mb-3 {
+  margin-bottom: 20px !important;
+}
+
+.login-form .form-check-input {
+  cursor: pointer;
+  border-color: #bbb;
+}
+
+.login-form .form-check-input:checked {
+  background-color: #ff385c;
+  border-color: #ff385c;
+}
+
+.login-form .form-check-input:focus {
+  border-color: #ff385c;
+  box-shadow: 0 0 0 0.2rem rgba(255, 56, 92, 0.12);
+}
+
+.login-form a.register-link {
+  font-weight: 600;
+}
+
+.login-form a.register-link:hover {
+  color: #e31c5f;
+}
+
+.login-form .btn-outline-dark {
+  border-color: #222;
+  color: #222;
+  transition:
+    background-color 0.18s ease,
+    color 0.18s ease,
+    border-color 0.18s ease;
+}
+
+.login-form .btn-outline-dark:hover {
+  background-color: #222;
+  border-color: #222;
+  color: #fff;
+}
+
+.login-note {
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+/* =====================================================
+   15. PROFILE PAGE
+===================================================== */
+
+.profile-card {
+  border: 1px solid #ddd;
+  border-radius: 12px;
+  padding: 22px;
+}
+
+.avatar-large {
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  background: #68737d;
+  color: #fff;
+  font-size: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: auto;
+}
+
+.profile-link {
+  text-decoration: underline;
+  font-size: 14px;
+}
+
+.profile-link:hover {
+  color: #ff385c !important;
+  text-decoration-color: #ff385c !important;
+}
+
+.small-label {
+  font-size: 12px;
+  color: #717171;
+}
+
+/* =====================================================
+   16. RENTAL CARD
+===================================================== */
+
+.rental-card {
+  display: grid;
+  grid-template-columns: 210px 1fr;
+  gap: 15px;
+  padding: 16px 0;
+  border-bottom: 1px solid #eee;
+}
+
+.rental-card img {
+  width: 100%;
+  height: 138px;
+  object-fit: cover;
+  border-radius: 9px;
+}
+
+.rental-card h3 {
+  font-size: 17px;
+  margin: 3px 0 10px;
+}
+
+.rental-card a,
+.rental-card a:hover,
+.rental-card h3 {
+  text-decoration: none !important;
+}
+
+.rental-price {
+  font-weight: 700;
+  text-align: right;
+  margin-top: 12px;
+}
+
+/* =====================================================
+   17. EDIT PROFILE MODAL
+===================================================== */
+
+.modal-footer .btn-ab {
+  padding: 0.8rem 1.5rem;
+}
+
+/* =====================================================
+   18. HOME - CATEGORY CARD (Ở bất cứ đâu)
+===================================================== */
+
+.category-card {
+  border-radius: 16px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.category-card:hover,
+.category-card:focus-visible {
+  transform: translateY(-6px);
+  box-shadow: 0 14px 28px rgba(0, 0, 0, 0.18);
+}
+
+.category-card-img {
+  overflow: hidden;
+}
+
+.category-card-img img {
+  transition: transform 0.5s ease;
+}
+
+.category-card:hover .category-card-img img,
+.category-card:focus-visible .category-card-img img {
+  transform: scale(1.08);
+}
+
+.category-card-arrow {
+  color: #ff385c;
+  opacity: 0;
+  transform: translateX(-8px);
+  transition:
+    opacity 0.3s ease,
+    transform 0.3s ease;
+}
+
+.category-card:hover .category-card-arrow,
+.category-card:focus-visible .category-card-arrow {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .category-card,
+  .category-card-img img,
+  .category-card-arrow {
+    transition: none;
+  }
+}
+
+/* =====================================================
+   19. HOME - DESTINATION CARD (Điểm đến gần đây)
+===================================================== */
+
+.destination-card {
+  background: #fff;
+  border: 1px solid #ebebeb;
+  border-radius: 16px;
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    background-color 0.25s ease,
+    border-color 0.25s ease;
+}
+
+.destination-card:hover,
+.destination-card:focus-visible {
+  background: #f2f3f5;
+  border-color: #dcdcdc;
+  transform: translateY(-4px);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.12);
+}
+
+.destination-card-img {
+  width: 64px;
+  height: 64px;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: 12px;
+}
+
+.destination-card-img img {
+  transition: transform 0.4s ease;
+}
+
+.destination-card:hover .destination-card-img img,
+.destination-card:focus-visible .destination-card-img img {
+  transform: scale(1.12);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .destination-card,
+  .destination-card-img img {
+    transition: none;
+  }
+}
+
+/* =====================================================
+   20. RESPONSIVE - TABLET
+===================================================== */
+
+@media (max-width: 991.98px) {
+  .register-visual {
+    min-height: 700px;
+  }
+
+  .register-form-wrap {
+    padding: 40px 28px;
+  }
+}
+
+/* =====================================================
+   21. RESPONSIVE - MOBILE
+===================================================== */
+
+@media (max-width: 767.98px) {
+  .register-page-row {
+    min-height: auto;
+  }
+
+  .register-visual {
+    min-height: 380px;
+  }
+
+  .register-caption {
+    left: 24px;
+    right: 24px;
+    bottom: 28px;
+  }
+
+  .register-caption h2 {
+    max-width: 9em;
+    margin-bottom: 10px;
+    font-size: 32px;
+  }
+
+  .register-caption p {
+    margin-bottom: 14px;
+    font-size: 14px;
+  }
+
+  .register-form-wrap {
+    min-height: auto;
+  }
+
+  .register-form {
+    max-width: 520px;
+  }
+
+  .register-title {
+    font-size: 31px;
+  }
+
+  .login-form {
+    max-width: 520px;
+  }
+
+  .login-form .position-relative.mb-3 {
+    margin-bottom: 16px !important;
+  }
+
+  .location-dropdown {
+    left: -14px;
+    width: min(420px, calc(100vw - 40px));
+    max-width: calc(100vw - 40px);
+  }
+
+  .location-option-text {
+    white-space: normal;
+  }
+}
+
+/* =====================================================
+   22. RESPONSIVE - SMALL MOBILE
+===================================================== */
+
+@media (max-width: 575.98px) {
+  .register-visual {
+    min-height: 360px;
+  }
+
+  .register-form-wrap {
+    padding: 36px 20px !important;
+  }
+
+  .register-form {
+    width: 100%;
+  }
+
+  .register-title {
+    font-size: 29px;
+  }
+
+  .register-lead {
+    font-size: 14px;
+  }
+
+  .register-social {
+    width: 76px;
+  }
+
+  .register-form .gender-option {
+    font-size: 14px;
+    padding: 10px 8px;
+  }
+
+  .rental-card {
+    grid-template-columns: 1fr;
+  }
+
+  .rental-card img {
+    height: 210px;
+  }
+}
+
+/* =====================================================
+   23. RESPONSIVE - VERY SMALL MOBILE
+===================================================== */
+
+@media (max-width: 420px) {
+  .register-visual {
+    min-height: 340px;
+  }
+
+  .register-caption {
+    left: 20px;
+    right: 20px;
+  }
+
+  .register-caption h2 {
+    font-size: 27px;
+  }
+
+  .register-form-wrap {
+    padding-right: 18px !important;
+    padding-left: 18px !important;
+  }
+
+  .register-social {
+    width: 76px;
+  }
+
+  .location-dropdown {
+    left: -12px;
+    width: calc(100vw - 36px);
+    max-width: calc(100vw - 36px);
+    border-radius: 20px;
+  }
+}
+
+/* =====================================================
+   24. ROOM PAGE - PAGINATION BUTTONS
+===================================================== */
+
+.room-pagination {
+  padding: 28px 0 36px;
+}
+
+.room-pagination .pagination {
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 0;
+}
+
+.room-pagination .page-item {
+  margin: 0;
+}
+
+.room-pagination .page-link {
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+
+  border: 1px solid #999;
+  border-radius: 50% !important;
+  background-color: #fff;
+  color: #222;
+
+  font-size: 17px;
+  line-height: 1;
+  text-decoration: none;
+  box-shadow: none;
+
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.room-pagination .page-link:hover {
+  z-index: auto;
+  border-color: #222;
+  background-color: #f7f7f7;
+  color: #222;
+}
+
+.room-pagination .page-item.active .page-link,
+.room-pagination .page-item.active .page-link:hover {
+  border-color: #222;
+  background-color: #222;
+  color: #fff;
+}
+
+.room-pagination .page-link:focus-visible {
+  outline: 3px solid rgba(34, 34, 34, 0.2);
+  outline-offset: 3px;
+  box-shadow: none;
+}
+
+@media (max-width: 575.98px) {
+  .room-pagination {
+    padding: 24px 0 30px;
+  }
+
+  .room-pagination .pagination {
+    gap: 8px;
+  }
+
+  .room-pagination .page-link {
+    width: 44px;
+    height: 44px;
+    font-size: 16px;
+  }
+}
+
+/* BẢN ĐỒ ĐƠN GIẢN - REACT LEAFLET + OPENSTREETMAP */
+.room-map-sticky {
+  position: sticky;
+  top: 80px;
+  height: calc(100vh - 80px);
+  min-height: 480px;
+  overflow: hidden;
+  background: #e8e6e0;
+}
+
+.room-leaflet-map {
+  width: 100%;
+  height: 100%;
+  background: #e8e6e0;
+}
+
+@media (max-width: 991.98px) {
+  .room-map-sticky {
+    position: relative;
+    top: auto;
+    height: 420px;
+  }
+}
