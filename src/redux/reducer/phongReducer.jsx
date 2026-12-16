@@ -2,9 +2,24 @@ import { createSlice } from "@reduxjs/toolkit";
 import axios from "axios";
 import { API_URL, TOKEN_CYBERSOFT } from "../../constants/appConstants";
 
+const FAVORITE_STORAGE_KEY = "favoriteRoomIds";
+
+const getSavedFavoriteRoomIds = () => {
+  try {
+    const saved = JSON.parse(
+      localStorage.getItem(FAVORITE_STORAGE_KEY) || "[]",
+    );
+
+    return Array.isArray(saved) ? saved : [];
+  } catch {
+    return [];
+  }
+};
+
 const initialState = {
   arrRoom: [],
   roomDetail: {},
+  arrFavoriteRoomId: getSavedFavoriteRoomIds(),
 };
 
 const phongReducer = createSlice({
@@ -18,10 +33,22 @@ const phongReducer = createSlice({
     setRoomDetailRedux: (state, action) => {
       state.roomDetail = action.payload;
     },
+
+    toggleFavoriteRoomRedux: (state, action) => {
+      const roomId = action.payload;
+      const index = state.arrFavoriteRoomId.indexOf(roomId);
+
+      if (index === -1) {
+        state.arrFavoriteRoomId.push(roomId);
+      } else {
+        state.arrFavoriteRoomId.splice(index, 1);
+      }
+    },
   },
 });
 
-export const { setArrRoomRedux, setRoomDetailRedux } = phongReducer.actions;
+export const { setArrRoomRedux, setRoomDetailRedux, toggleFavoriteRoomRedux } =
+  phongReducer.actions;
 
 export default phongReducer.reducer;
 
@@ -60,8 +87,21 @@ export const getChiTietPhongMiddlew = (id) => {
       const actionPayload = setRoomDetailRedux(result.data.content);
 
       dispatch(actionPayload);
+
+      return result.data.content;
     } catch (error) {
       console.log("Lỗi API lấy thông tin chi tiết phòng:", error);
     }
+  };
+};
+
+export const toggleFavoriteRoomMiddlew = (roomId) => {
+  return (dispatch, getState) => {
+    dispatch(toggleFavoriteRoomRedux(roomId));
+
+    localStorage.setItem(
+      FAVORITE_STORAGE_KEY,
+      JSON.stringify(getState().phongReducer.arrFavoriteRoomId),
+    );
   };
 };

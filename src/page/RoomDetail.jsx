@@ -1,42 +1,78 @@
 import React, { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import {
+  Link,
+  useLocation,
+  useParams,
+  useSearchParams,
+} from "react-router-dom";
 import useRedux from "../customhooks/useRedux";
-import { getChiTietPhongMiddlew } from "../redux/reducer/phongReducer";
+import {
+  getChiTietPhongMiddlew,
+  toggleFavoriteRoomMiddlew,
+} from "../redux/reducer/phongReducer";
 import { getViTriMiddlew } from "../redux/reducer/viTriReducer";
-import { getCmtTheoPhongMiddlew } from "../redux/reducer/binhLuanReducer";
+import {
+  getCmtTheoPhongMiddlew,
+  themBinhLuanMiddlew,
+} from "../redux/reducer/binhLuanReducer";
 import {
   getPhongDaDatMiddlew,
   datPhongMiddlew,
 } from "../redux/reducer/datPhongReducer";
-
-const AMENITIES_LIST = [
-  { field: "bep", label: "Bếp", icon: "fa-solid fa-utensils" },
-  { field: "wifi", label: "Wifi", icon: "fa-solid fa-wifi" },
-  { field: "tivi", label: "TV", icon: "fa-solid fa-tv" },
-  {
-    field: "dieuHoa",
-    label: "Điều hòa",
-    icon: "fa-solid fa-snowflake",
-  },
-  { field: "mayGiat", label: "Máy giặt", icon: "fa-solid fa-soap" },
-  { field: "hoBoi", label: "Hồ bơi", icon: "fa-solid fa-person-swimming" },
-  { field: "doXe", label: "Bãi đỗ xe", icon: "fa-solid fa-square-parking" },
-  { field: "banLa", label: "Bàn là", icon: "fa-solid fa-shirt" },
-  { field: "banUi", label: "Bàn ủi", icon: "fa-solid fa-land-mine-on" },
-];
+import { AMENITIES_LIST } from "../constants/uiConstants";
 
 const RoomDetail = () => {
   const params = useParams();
+  const location = useLocation();
+  const [searchParams] = useSearchParams();
   const { rootState, dispatch } = useRedux();
+
+  const bookingId = searchParams.get("bookingId");
+
   const [hienTatCaCmt, setHienTatCaCmt] = useState(false);
   const [cmtMoRong, setCmtMoRong] = useState([]);
   const [ngayNhan, setNgayNhan] = useState("");
   const [ngayTra, setNgayTra] = useState("");
+  const [soLuongKhach, setSoLuongKhach] = useState(1);
+  const [dangDatPhong, setDangDatPhong] = useState(false);
+  const [thongBaoDatPhong, setThongBaoDatPhong] = useState("");
+  const [datPhongThanhCong, setDatPhongThanhCong] = useState(false);
+  const [noiDungBinhLuan, setNoiDungBinhLuan] = useState("");
+  const [saoBinhLuan, setSaoBinhLuan] = useState(0);
+  const [thongBaoBinhLuan, setThongBaoBinhLuan] = useState("");
 
   const roomDetail = rootState.phongReducer.roomDetail;
   const arrLocation = rootState.viTriReducer.arrLocation;
   const arrCmt = rootState.binhLuanReducer.arrCmt;
-  const arrBookedRoom = rootState.datPhongReducer?.arrBookedRoom;
+  const arrBookedRoom = rootState.datPhongReducer.arrBookedRoom;
+  const userLogin = rootState.userReducer?.userLogin;
+  const accessToken = rootState.userReducer?.accessToken;
+  const arrFavoriteRoomId = rootState.phongReducer.arrFavoriteRoomId;
+
+  const roomId = Number(params.id);
+  const isFavorite = arrFavoriteRoomId.includes(roomId);
+
+  const bookingFromState = location.state?.booking;
+
+  const selectedBooking =
+    bookingFromState &&
+    String(bookingFromState.maPhong) === String(roomId) &&
+    String(bookingFromState.maNguoiDung) === String(userLogin?.id)
+      ? bookingFromState
+      : arrBookedRoom.find(
+          (booking) =>
+            String(booking.maPhong) === String(roomId) &&
+            String(booking.maNguoiDung) === String(userLogin?.id) &&
+            (bookingId ? String(booking.id) === String(bookingId) : true),
+        );
+
+  const homNay = new Date();
+
+  const ngayHienTai = [
+    homNay.getFullYear(),
+    String(homNay.getMonth() + 1).padStart(2, "0"),
+    String(homNay.getDate()).padStart(2, "0"),
+  ].join("-");
 
   const arrCmtCoSao = arrCmt.filter(
     (cmt) => Number(cmt.saoBinhLuan) >= 1 && Number(cmt.saoBinhLuan) <= 5,
@@ -68,7 +104,21 @@ const RoomDetail = () => {
   const phongBiDat =
     ngayChonHopLe &&
     arrBookedRoom.some((booking) => {
-      const cungPhong = String(booking?.maPhong) === String(params.id);
+      const cungPhong = String(booking.maPhong) === String(roomId);
+
+      const laBookingHienTai =
+        selectedBooking &&
+        (String(booking.id) === String(selectedBooking.id) ||
+          (String(booking.maNguoiDung) ===
+            String(selectedBooking.maNguoiDung) &&
+            String(booking.maPhong) === String(selectedBooking.maPhong) &&
+            String(booking.ngayDen).slice(0, 10) ===
+              String(selectedBooking.ngayDen).slice(0, 10) &&
+            String(booking.ngayDi).slice(0, 10) ===
+              String(selectedBooking.ngayDi).slice(0, 10)));
+
+      if (laBookingHienTai) return false;
+
       const ngayDenDaDat = String(booking.ngayDen).slice(0, 10);
       const ngayDiDaDat = String(booking.ngayDi).slice(0, 10);
 
@@ -81,12 +131,142 @@ const RoomDetail = () => {
       );
     });
 
+  const soDem = ngayChonHopLe
+    ? Math.round(
+        (Date.parse(`${ngayTra}T00:00:00`) -
+          Date.parse(`${ngayNhan}T00:00:00`)) /
+          (1000 * 60 * 60 * 24),
+      )
+    : 0;
+
+  const giaTien = Number(roomDetail.giaTien) || 0;
+  const tongTien = giaTien * soDem;
+
+  const soKhachHopLe =
+    Number(soLuongKhach) >= 1 &&
+    Number(soLuongKhach) <= Number(roomDetail.khach);
+
   useEffect(() => {
     dispatch(getChiTietPhongMiddlew(params.id));
     dispatch(getViTriMiddlew());
     dispatch(getCmtTheoPhongMiddlew(params.id));
     dispatch(getPhongDaDatMiddlew());
   }, [params.id, dispatch]);
+
+  useEffect(() => {
+    if (selectedBooking) {
+      setNgayNhan(String(selectedBooking.ngayDen || "").slice(0, 10));
+      setNgayTra(String(selectedBooking.ngayDi || "").slice(0, 10));
+      setSoLuongKhach(Number(selectedBooking.soLuongKhach) || 1);
+    }
+  }, [
+    selectedBooking?.id,
+    selectedBooking?.ngayDen,
+    selectedBooking?.ngayDi,
+    selectedBooking?.soLuongKhach,
+  ]);
+
+  const handleDatPhong = async () => {
+    setThongBaoDatPhong("");
+    setDatPhongThanhCong(false);
+
+    if (!userLogin?.id) {
+      setThongBaoDatPhong("Vui lòng đăng nhập để đặt phòng!");
+      return;
+    }
+
+    if (!ngayChonHopLe) {
+      setThongBaoDatPhong(
+        "Vui lòng chọn ngày nhận phòng và ngày trả phòng hợp lệ!",
+      );
+      return;
+    }
+
+    if (!soKhachHopLe) {
+      setThongBaoDatPhong(`Số khách phải từ 1 đến ${roomDetail.khach} người!`);
+      return;
+    }
+
+    if (phongBiDat) {
+      setThongBaoDatPhong("Phòng đã có người đặt trong khoảng ngày này!");
+      return;
+    }
+
+    const bookingData = {
+      id: 0,
+      maPhong: Number(params.id),
+      ngayDen: `${ngayNhan}T00:00:00`,
+      ngayDi: `${ngayTra}T00:00:00`,
+      soLuongKhach: Number(soLuongKhach),
+      maNguoiDung: Number(userLogin.id),
+    };
+
+    try {
+      setDangDatPhong(true);
+
+      await dispatch(datPhongMiddlew(bookingData));
+
+      setDatPhongThanhCong(true);
+      setThongBaoDatPhong("Đặt phòng thành công!");
+
+      dispatch(getPhongDaDatMiddlew());
+    } catch (error) {
+      setDatPhongThanhCong(false);
+      setThongBaoDatPhong(
+        error.message || "Đặt phòng thất bại, vui lòng thử lại!",
+      );
+    } finally {
+      setDangDatPhong(false);
+    }
+  };
+
+  const handleGuiBinhLuan = async () => {
+    setThongBaoBinhLuan("");
+
+    if (!userLogin?.id) {
+      setThongBaoBinhLuan("Vui lòng đăng nhập để bình luận!");
+      return;
+    }
+
+    if (!accessToken) {
+      setThongBaoBinhLuan(
+        "Phiên đăng nhập không hợp lệ. Vui lòng đăng nhập lại!",
+      );
+      return;
+    }
+
+    if (!noiDungBinhLuan.trim()) {
+      setThongBaoBinhLuan("Vui lòng nhập nội dung bình luận!");
+      return;
+    }
+
+    if (saoBinhLuan < 1 || saoBinhLuan > 5) {
+      setThongBaoBinhLuan("Vui lòng chọn số sao đánh giá từ 1 đến 5!");
+      return;
+    }
+
+    const binhLuanData = {
+      id: 0,
+      maPhong: Number(params.id),
+      maNguoiBinhLuan: Number(userLogin.id),
+      ngayBinhLuan: new Date().toISOString(),
+      noiDung: noiDungBinhLuan.trim(),
+      saoBinhLuan: Number(saoBinhLuan),
+    };
+
+    try {
+      await dispatch(themBinhLuanMiddlew(binhLuanData, accessToken));
+
+      await dispatch(getCmtTheoPhongMiddlew(params.id));
+
+      setNoiDungBinhLuan("");
+      setSaoBinhLuan(0);
+
+      setThongBaoBinhLuan("Gửi bình luận và đánh giá thành công!");
+    } catch (error) {
+      setThongBaoBinhLuan(error.message || "Gửi bình luận thất bại!");
+    }
+  };
 
   return (
     <main
@@ -125,10 +305,17 @@ const RoomDetail = () => {
 
           <button
             type="button"
-            className="btn btn-sm p-0 border-0 bg-transparent text-dark fs-6 tick-room"
-            aria-label="Lưu phòng"
+            className={`btn btn-sm p-0 border-0 bg-transparent text-dark fs-6 tick-room ${isFavorite ? "is-active" : ""}`}
+            aria-label={isFavorite ? "Bỏ khỏi yêu thích" : "Lưu vào yêu thích"}
+            aria-pressed={isFavorite}
+            onClick={() => dispatch(toggleFavoriteRoomMiddlew(roomId))}
           >
-            <span className="fs-5 align-middle">♡</span> Lưu
+            <span
+              className={`fs-5 align-middle ${isFavorite ? "text-danger" : ""}`}
+            >
+              {isFavorite ? "♥" : "♡"}
+            </span>{" "}
+            Lưu
           </button>
         </div>
       </div>
@@ -272,7 +459,7 @@ const RoomDetail = () => {
               <div className="d-flex justify-content-between align-items-baseline gap-2 mb-3">
                 <div>
                   <span className="fs-4 fw-semibold">
-                    ${roomDetail.giaTien}
+                    ${giaTien.toLocaleString("en-US")}
                   </span>{" "}
                   <span className="text-secondary">/ đêm</span>
                 </div>
@@ -296,9 +483,13 @@ const RoomDetail = () => {
                     <input
                       id="nhan"
                       type="date"
+                      min={ngayHienTai}
                       value={ngayNhan}
                       onChange={(event) => {
                         setNgayNhan(event.target.value);
+                        setThongBaoDatPhong("");
+                        setDatPhongThanhCong(false);
+
                         if (ngayTra && event.target.value >= ngayTra) {
                           setNgayTra("");
                         }
@@ -320,8 +511,12 @@ const RoomDetail = () => {
                       id="tra"
                       type="date"
                       value={ngayTra}
-                      min={ngayNhan || undefined}
-                      onChange={(event) => setNgayTra(event.target.value)}
+                      min={ngayNhan || ngayHienTai}
+                      onChange={(event) => {
+                        setNgayTra(event.target.value);
+                        setThongBaoDatPhong("");
+                        setDatPhongThanhCong(false);
+                      }}
                       className="form-control form-control-sm border-0 p-0 shadow-none w-100"
                     />
                   </div>
@@ -343,35 +538,69 @@ const RoomDetail = () => {
                     type="number"
                     min={1}
                     placeholder="Thêm khách"
+                    max={roomDetail.khach || 1}
+                    value={soLuongKhach}
+                    onChange={(event) => {
+                      setSoLuongKhach(event.target.value);
+                      setThongBaoDatPhong("");
+                      setDatPhongThanhCong(false);
+                    }}
                   />
                 </div>
               </div>
 
-              {!ngayNhan || !ngayTra ? (
-                <div className="alert alert-warning py-2 small" role="alert">
+              {selectedBooking ? (
+                <div className="alert alert-info py-2 small">
+                  <i className="fa-solid fa-circle-check me-2" />
+                  Đây là thông tin đặt phòng bạn đã thực hiện.
+                </div>
+              ) : !ngayNhan || !ngayTra ? (
+                <div className="alert alert-warning py-2 small">
                   Vui lòng chọn ngày nhận phòng và ngày trả phòng.
                 </div>
               ) : ngayNhan >= ngayTra ? (
-                <div className="alert alert-warning py-2 small" role="alert">
+                <div className="alert alert-warning py-2 small">
                   Ngày trả phòng phải sau ngày nhận phòng.
                 </div>
               ) : phongBiDat ? (
-                <div className="alert alert-warning py-2 small" role="alert">
+                <div className="alert alert-warning py-2 small">
                   Phòng đã có người đặt trong khoảng ngày này. Vui lòng chọn
                   ngày khác.
                 </div>
               ) : (
-                <div className="alert alert-success py-2 small" role="status">
+                <div className="alert alert-success py-2 small">
                   Phòng còn trống trong khoảng ngày bạn đã chọn.
+                </div>
+              )}
+
+              {thongBaoDatPhong && (
+                <div
+                  className={`alert py-2 small ${
+                    datPhongThanhCong ? "alert-success" : "alert-danger"
+                  }`}
+                  role="alert"
+                >
+                  {thongBaoDatPhong}
                 </div>
               )}
 
               <button
                 type="button"
                 className="btn btn-ab w-100"
-                disabled={!ngayChonHopLe || phongBiDat}
+                disabled={
+                  Boolean(selectedBooking) ||
+                  dangDatPhong ||
+                  !ngayChonHopLe ||
+                  phongBiDat ||
+                  !soKhachHopLe
+                }
+                onClick={handleDatPhong}
               >
-                Đặt phòng
+                {selectedBooking
+                  ? "Bạn đã đặt phòng này"
+                  : dangDatPhong
+                    ? "Đang đặt phòng..."
+                    : "Đặt phòng"}
               </button>
 
               <div className="text-center small my-3">
@@ -379,18 +608,20 @@ const RoomDetail = () => {
               </div>
 
               <div className="d-flex justify-content-between small mb-2">
-                <span className="text-decoration-underline">$44 x 5 đêm</span>
-                <span>$220</span>
+                <span className="text-decoration-underline">
+                  ${giaTien.toLocaleString("en-US")} x {soDem} đêm
+                </span>
+                <span>${tongTien.toLocaleString("en-US")}</span>
               </div>
 
               <div className="d-flex justify-content-between small pb-3 border-bottom">
                 <span className="text-decoration-underline">Phí dịch vụ</span>
-                <span>$31</span>
+                <span>$0</span>
               </div>
 
               <div className="d-flex justify-content-between fw-semibold pt-3">
                 <span>Tổng</span>
-                <span>$251</span>
+                <span>${tongTien.toLocaleString("en-US")}</span>
               </div>
             </div>
 
@@ -573,24 +804,87 @@ const RoomDetail = () => {
         )}
 
         <div className="d-flex gap-3 mt-5">
-          <img
-            className="avatar"
-            style={{ width: 40, height: 40 }}
-            src="https://picsum.photos/seed/me/80/80"
-            alt="Bạn"
-          />
+          {userLogin?.avatar ? (
+            <img
+              className="rounded-circle object-fit-cover flex-shrink-0"
+              style={{ width: 48, height: 48 }}
+              src={userLogin.avatar}
+              alt="Avatar"
+            />
+          ) : (
+            <div
+              className="rounded-circle bg-light d-flex align-items-center justify-content-center fw-semibold flex-shrink-0"
+              style={{ width: 48, height: 48 }}
+            >
+              {(userLogin?.name || "U").charAt(0).toUpperCase()}
+            </div>
+          )}
+
           <div className="flex-grow-1">
             <label className="visually-hidden" htmlFor="nd">
               Nội dung bình luận
             </label>
+
+            {!userLogin?.id && (
+              <div className="alert alert-warning small">
+                Vui lòng{" "}
+                <Link to="/login" className="fw-semibold">
+                  đăng nhập
+                </Link>{" "}
+                để gửi bình luận và đánh giá.
+              </div>
+            )}
+
+            <div className="mb-3">
+              <label className="form-label fw-semibold">Đánh giá của bạn</label>
+
+              <div className="d-flex align-items-center gap-2">
+                {Array.from({ length: 5 }, (_, index) => (
+                  <button
+                    key={index}
+                    type="button"
+                    className="border-0 bg-transparent p-0 fs-3"
+                    style={{
+                      color: index < saoBinhLuan ? "#ffc107" : "#ccc",
+                    }}
+                    onClick={() => setSaoBinhLuan(index + 1)}
+                    aria-label={`Đánh giá ${index + 1} sao`}
+                    disabled={!userLogin?.id}
+                  >
+                    ★
+                  </button>
+                ))}
+
+                <span className="small text-secondary">
+                  {saoBinhLuan > 0
+                    ? `${saoBinhLuan}/5 sao`
+                    : "Chưa chọn đánh giá"}
+                </span>
+              </div>
+            </div>
+
             <textarea
-              id="nd"
+              id="noiDungBinhLuan"
               className="form-control"
               rows={4}
-              placeholder="Chia sẻ trải nghiệm của bạn"
-              defaultValue={""}
+              placeholder="Chia sẻ trải nghiệm của bạn..."
+              value={noiDungBinhLuan}
+              onChange={(event) => setNoiDungBinhLuan(event.target.value)}
+              disabled={!userLogin?.id}
             />
-            <button id="gui" className="btn btn-primary mt-3 px-4">
+
+            {thongBaoBinhLuan && (
+              <div className="alert alert-info py-2 small mt-3" role="alert">
+                {thongBaoBinhLuan}
+              </div>
+            )}
+
+            <button
+              type="button"
+              className="btn btn-primary mt-3 px-4"
+              onClick={handleGuiBinhLuan}
+              disabled={!userLogin?.id}
+            >
               Thêm bình luận
             </button>
           </div>

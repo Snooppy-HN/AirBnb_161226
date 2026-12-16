@@ -7,89 +7,11 @@ import { getViTriMiddlew } from "../redux/reducer/viTriReducer";
 import {
   getPhongTheoViTriMiddlew,
   setArrRoomRedux,
+  toggleFavoriteRoomMiddlew,
 } from "../redux/reducer/phongReducer";
-
-const DEFAULT_MAP_CENTER = [10.8231, 106.6297];
-
-const CITY_CENTERS = [
-  { name: "ho chi minh", center: [10.8231, 106.6297] },
-  { name: "ha noi", center: [21.0285, 105.8542] },
-  { name: "da nang", center: [16.0471, 108.2068] },
-  { name: "nha trang", center: [12.2388, 109.1967] },
-  { name: "khanh hoa", center: [12.2388, 109.1967] },
-  { name: "can tho", center: [10.0452, 105.7469] },
-  { name: "phu quoc", center: [10.2899, 103.984] },
-  { name: "hai phong", center: [20.8449, 106.6881] },
-  { name: "bien hoa", center: [10.9574, 106.8427] },
-  { name: "vung tau", center: [10.3459, 107.0843] },
-  { name: "da lat", center: [11.9404, 108.4583] },
-];
-
-const normalizeText = (value = "") =>
-  String(value)
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/đ/g, "d");
-
-const getCitySlug = (value = "") => {
-  return normalizeText(value)
-    .replace(/^(thanh pho|tinh|tp\.?)-?\s*/, "")
-    .trim()
-    .replace(/\s+/g, "-");
-};
-
-const getLocationCenter = (location) => {
-  const locationName = normalizeText(
-    location?.tinhThanh || location?.tenViTri || location?.name || "",
-  );
-
-  const matchedCity = CITY_CENTERS.find((city) =>
-    locationName.includes(city.name),
-  );
-
-  return matchedCity ? matchedCity.center : DEFAULT_MAP_CENTER;
-};
-
-const formatDate = (value) => {
-  if (!value) return "";
-
-  const date = new Date(`${value}T00:00:00`);
-
-  return date.toLocaleDateString("vi-VN", {
-    day: "numeric",
-    month: "short",
-  });
-};
-
-const getTodayDate = () => {
-  const today = new Date();
-
-  const year = today.getFullYear();
-  const month = String(today.getMonth() + 1).padStart(2, "0");
-  const day = String(today.getDate()).padStart(2, "0");
-
-  return `${year}-${month}-${day}`;
-};
-
-const getRoomAmenities = (room) => {
-  const amenities = [
-    { field: "wifi", label: "Wifi" },
-    { field: "bep", label: "Bếp" },
-    { field: "dieuHoa", label: "Điều hòa" },
-    { field: "mayGiat", label: "Máy giặt" },
-    { field: "hoBoi", label: "Hồ bơi" },
-    { field: "doXe", label: "Đỗ xe" },
-    { field: "tivi", label: "TV" },
-    { field: "banLa", label: "Bàn là" },
-    { field: "banUi", label: "Bàn ủi" },
-  ];
-
-  return amenities
-    .filter((amenity) => room[amenity.field] === true)
-    .map((amenity) => amenity.label)
-    .filter((label, index, list) => list.indexOf(label) === index);
-};
+import { getCitySlug } from "../utils/locationUtils";
+import { formatDate, getTodayDate } from "../utils/dateUtils";
+import { getRoomAmenities, getLocationCenter } from "../utils/roomUtils";
 
 const MapCenterUpdater = ({ center }) => {
   const map = useMap();
@@ -105,12 +27,12 @@ const RoomPage = () => {
   const { cityName } = useParams();
   const location = useLocation();
   const { rootState, dispatch } = useRedux();
+  const [currentPage, setCurrentPage] = useState(1);
+  const pageSize = 4;
 
   const arrRoom = rootState.phongReducer.arrRoom;
   const arrLocation = rootState.viTriReducer.arrLocation;
-
-  const [currentPage, setCurrentPage] = useState(1);
-  const pageSize = 4;
+  const arrFavoriteRoomId = rootState.phongReducer.arrFavoriteRoomId;
 
   const maViTri = location.state?.maViTri;
   const selectedLocation = arrLocation.find((item) =>
@@ -215,6 +137,8 @@ const RoomPage = () => {
 
           <div id="rooms">
             {currentRooms.map((room) => {
+              const isFavorite = arrFavoriteRoomId.includes(room.id);
+
               return (
                 <article
                   className="row g-3 py-4 border-bottom room-list-item"
@@ -250,10 +174,18 @@ const RoomPage = () => {
 
                       <button
                         type="button"
-                        className="btn btn-link p-0 border-0 align-self-start link-dark"
-                        aria-label="Lưu vào yêu thích"
+                        className={`btn btn-link p-0 border-0 align-self-start link-danger ${isFavorite ? "is-active" : ""}`}
+                        aria-label={
+                          isFavorite ? "Bỏ khỏi yêu thích" : "Lưu vào yêu thích"
+                        }
+                        aria-pressed={isFavorite}
+                        onClick={() =>
+                          dispatch(toggleFavoriteRoomMiddlew(room.id))
+                        }
                       >
-                        <i className="fa-regular fa-heart fs-6" />
+                        <i
+                          className={`${isFavorite ? "fa-solid" : "fa-regular"} fa-heart fs-6`}
+                        />
                       </button>
                     </div>
 
@@ -267,7 +199,9 @@ const RoomPage = () => {
                     </div>
 
                     <div className="mt-auto text-end">
-                      <span className="fw-bold fs-5">${room.giaTien || 0}</span>{" "}
+                      <span className="fw-bold fs-5">
+                        ${Number(room.giaTien).toLocaleString("en-US") || 0}
+                      </span>{" "}
                       / đêm
                     </div>
                   </div>

@@ -1,7 +1,17 @@
 // import React from "react";
 import { Link } from "react-router-dom";
+import useRedux from "../customhooks/useRedux";
+import { getCitySlug } from "../utils/locationUtils";
 
 const Footer = () => {
+  const { rootState, dispatch } = useRedux();
+
+  const arrLocation = rootState.viTriReducer?.arrLocation;
+
+  const hoChiMinhId = arrLocation.find(
+    (item) => getCitySlug(item.tinhThanh) === "ho-chi-minh",
+  )?.id;
+
   return (
     <footer className="bg-light border-top small mt-5 pt-5">
       <div className="container-xxl">
@@ -103,7 +113,8 @@ const Footer = () => {
               <li className="mb-3">
                 <Link
                   className="link-dark link-underline link-underline-opacity-0 link-underline-opacity-100-hover"
-                  to="/rooms"
+                  to="/rooms/ho-chi-minh"
+                  state={{ maViTri: hoChiMinhId }}
                 >
                   Cho thuê nhà
                 </Link>
@@ -112,7 +123,8 @@ const Footer = () => {
               <li className="mb-3">
                 <Link
                   className="link-dark link-underline link-underline-opacity-0 link-underline-opacity-100-hover"
-                  to="/rooms"
+                  to="/rooms/ho-chi-minh"
+                  state={{ maViTri: hoChiMinhId }}
                 >
                   Tổ chức trải nghiệm trực tuyến
                 </Link>

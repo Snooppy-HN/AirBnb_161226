@@ -5,43 +5,12 @@ import {
   getViTriMiddlew,
   getViTriGanDayMiddlew,
 } from "../redux/reducer/viTriReducer";
-
-const arrHours = [
-  "15 phút lái xe",
-  "3 giờ lái xe",
-  "6.5 giờ lái xe",
-  "15 phút lái xe",
-  "7.5 giờ lái xe",
-  "45 phút lái xe",
-  "30 phút lái xe",
-  "5 giờ lái xe",
-];
-
-const normalizeText = (value = "") => {
-  return String(value)
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/đ/g, "d")
-    .trim();
-};
-
-const getCitySlug = (cityName = "") => {
-  return String(cityName)
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/đ/g, "d")
-    .replace(/^(thanh pho|tinh|tp\.?)-?/, "")
-    .trim()
-    .replace(/\s+/g, "-");
-};
-
-const formatLocation = (location) => {
-  return [location.tenViTri, location.tinhThanh, location.quocGia]
-    .filter(Boolean)
-    .join(", ");
-};
+import {
+  normalizeText,
+  getCitySlug,
+  formatLocation,
+} from "../utils/locationUtils";
+import { ARR_HOURS } from "../constants/uiConstants";
 
 const IndexPage = () => {
   const { rootState, dispatch } = useRedux();
@@ -137,13 +106,13 @@ const IndexPage = () => {
         <div className="pt-5 mt-4" />
 
         <div className="container-fluid position-relative pb-4">
-          <div className="position-absolute top-0 start-50 translate-middle-x w-100 z-2 mt-3 px-3">
+          <div className="search-overlay position-absolute top-0 start-50 translate-middle-x w-100 z-2 mt-3 px-3">
             <div className="row justify-content-center">
               <div className="col-12 col-md-10 col-lg-9 col-xl-8">
                 <div className="bg-white rounded-pill search-pill mx-auto shadow">
                   <form
                     onSubmit={handleSearchSubmit}
-                    className="row g-0 align-items-center"
+                    className="row g-0 align-items-center search-form"
                     style={{ fontSize: 12 }}
                   >
                     <div className="col-12 col-md-4 ps-4 py-0 border-end location-search-col">
@@ -202,7 +171,7 @@ const IndexPage = () => {
                       </div>
                     </div>
 
-                    <div className="col-6 col-md-5 px-3 py-1 border-end d-flex">
+                    <div className="col-6 col-md-5 px-3 py-1 border-end d-flex search-date-col">
                       <div className="col-6 pe-3 border-end">
                         <label
                           htmlFor="in"
@@ -288,7 +257,7 @@ const IndexPage = () => {
 
         <div className="row g-4 mb-5" id="viTri">
           {arrRecentLocation.map((location, index) => {
-            const drivingHours = arrHours[index % arrHours.length];
+            const drivingHours = ARR_HOURS[index % ARR_HOURS.length];
 
             const cityName = getCitySlug(location.tinhThanh);
 
@@ -329,7 +298,7 @@ const IndexPage = () => {
               to="/rooms/ho-chi-minh"
               state={{
                 maViTri: arrLocation.find(
-                  (item) => item.tinhThanh === "Thành phố Hồ Chí Minh",
+                  (item) => item.tinhThanh === "Hồ Chí Minh",
                 )?.id,
               }}
               className="category-card card h-100 border-0 overflow-hidden text-decoration-none link-dark"

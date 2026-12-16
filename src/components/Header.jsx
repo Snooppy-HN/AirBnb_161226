@@ -1,28 +1,10 @@
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import useRedux from "../customhooks/useRedux";
 import { getViTriMiddlew } from "../redux/reducer/viTriReducer";
+import { logoutApi } from "../redux/reducer/userReducer";
 import { useEffect } from "react";
-
-const formatDate = (value) => {
-  if (!value) return "";
-
-  const date = new Date(`${value}T00:00:00`);
-
-  return date.toLocaleDateString("vi-VN", {
-    day: "numeric",
-    month: "short",
-  });
-};
-
-const getTodayDate = () => {
-  const today = new Date();
-
-  const year = today.getFullYear();
-  const month = String(today.getMonth() + 1).padStart(2, "0");
-  const day = String(today.getDate()).padStart(2, "0");
-
-  return `${year}-${month}-${day}`;
-};
+import { getCitySlug } from "../utils/locationUtils";
+import { formatDate, getTodayDate } from "../utils/dateUtils";
 
 const LogoIcon = () => (
   <svg
@@ -52,6 +34,33 @@ const BrandLogo = ({ colorClass = "text-white" }) => {
 };
 
 const UserMenu = () => {
+  const { rootState, dispatch } = useRedux();
+
+  const navigate = useNavigate();
+
+  const userLogin = rootState.userReducer?.userLogin;
+  const userProfile = rootState.userReducer?.userProfile;
+  const arrLocation = rootState.viTriReducer?.arrLocation;
+
+  const avatar = userProfile?.avatar || userLogin?.avatar;
+
+  const avatarLetter =
+    userProfile?.name?.charAt(0)?.toUpperCase() ||
+    userLogin?.name?.charAt(0)?.toUpperCase() ||
+    "U";
+
+  const hoChiMinhId = arrLocation.find(
+    (item) => getCitySlug(item.tinhThanh) === "ho-chi-minh",
+  )?.id;
+
+  const handleLogout = () => {
+    dispatch(logoutApi());
+
+    navigate("/login", {
+      replace: true,
+    });
+  };
+
   return (
     <div className="dropdown">
       <button
@@ -61,11 +70,23 @@ const UserMenu = () => {
         aria-label="Menu người dùng"
       >
         <span>&#9776;</span>
+
         <span
-          className="rounded-circle bg-secondary text-white d-inline-flex align-items-center justify-content-center"
-          style={{ width: 30, height: 30 }}
+          className="rounded-circle bg-secondary text-white d-inline-flex align-items-center justify-content-center overflow-hidden"
+          style={{ width: 32, height: 32, flexShrink: 0 }}
         >
-          <i className="fa-solid fa-user" />
+          {avatar ? (
+            <img
+              src={avatar}
+              alt="Avatar"
+              className="w-100 h-100"
+              style={{ objectFit: "cover" }}
+            />
+          ) : userLogin ? (
+            <span className="fw-semibold">{avatarLetter}</span>
+          ) : (
+            <i className="fa-solid fa-user" />
+          )}
         </span>
       </button>
 
@@ -73,32 +94,80 @@ const UserMenu = () => {
         className="dropdown-menu dropdown-menu-end rounded-4 border-0 shadow py-2"
         style={{ minWidth: 220 }}
       >
-        <li>
-          <Link className="dropdown-item fw-semibold py-2 px-3" to="/register">
-            Đăng ký
-          </Link>
-        </li>
+        {!userLogin ? (
+          <>
+            <li>
+              <Link
+                className="dropdown-item fw-semibold py-2 px-3"
+                to="/register"
+              >
+                Đăng ký
+              </Link>
+            </li>
 
-        <li>
-          <Link className="dropdown-item py-2 px-3" to="/login">
-            Đăng nhập
-          </Link>
-        </li>
+            <li>
+              <Link className="dropdown-item py-2 px-3" to="/login">
+                Đăng nhập
+              </Link>
+            </li>
+          </>
+        ) : (
+          <>
+            <li>
+              <span className="dropdown-item-text small text-secondary">
+                Xin chào, {userLogin.name}
+              </span>
+            </li>
+
+            <li>
+              <hr className="dropdown-divider" />
+            </li>
+
+            {userLogin.role === "ADMIN" ? (
+              <li>
+                <Link className="dropdown-item py-2 px-3" to="/admin">
+                  Dashboard Admin
+                </Link>
+              </li>
+            ) : (
+              <>
+                <li>
+                  <Link className="dropdown-item py-2 px-3" to="/profile">
+                    Thông tin cá nhân
+                  </Link>
+                </li>
+
+                <li>
+                  <Link
+                    className="dropdown-item py-2 px-3"
+                    to="/rooms/ho-chi-minh"
+                    state={{ maViTri: hoChiMinhId }}
+                  >
+                    Cho thuê nhà
+                  </Link>
+                </li>
+              </>
+            )}
+
+            <li>
+              <hr className="dropdown-divider" />
+            </li>
+
+            <li>
+              <button
+                type="button"
+                className="dropdown-item py-2 px-3 text-danger"
+                onClick={handleLogout}
+              >
+                <i className="fa-solid fa-right-from-bracket me-2" />
+                Đăng xuất
+              </button>
+            </li>
+          </>
+        )}
 
         <li>
           <hr className="dropdown-divider" />
-        </li>
-
-        <li>
-          <Link className="dropdown-item py-2 px-3" to="/profile">
-            Thông tin cá nhân
-          </Link>
-        </li>
-
-        <li>
-          <Link className="dropdown-item py-2 px-3" to="/rooms">
-            Cho thuê nhà
-          </Link>
         </li>
 
         <li>
@@ -106,18 +175,20 @@ const UserMenu = () => {
             Trung tâm trợ giúp
           </a>
         </li>
-
-        <li>
-          <Link className="dropdown-item py-2 px-3" to="/login">
-            Đăng xuất
-          </Link>
-        </li>
       </ul>
     </div>
   );
 };
 
 const HeaderHome = () => {
+  const { rootState, dispatch } = useRedux();
+
+  const arrLocation = rootState.viTriReducer?.arrLocation;
+
+  const hoChiMinhId = arrLocation.find(
+    (item) => getCitySlug(item.tinhThanh) === "ho-chi-minh",
+  )?.id;
+
   return (
     <header className="bg-black position-absolute top-0 start-0 end-0 z-3">
       <nav
@@ -128,19 +199,31 @@ const HeaderHome = () => {
 
         <ul className="nav d-none d-lg-flex position-absolute start-50 translate-middle-x">
           <li className="nav-item">
-            <Link className="nav-link text-white header-home-link" to="/rooms">
+            <Link
+              className="nav-link text-white header-home-link"
+              to="/rooms/ho-chi-minh"
+              state={{ maViTri: hoChiMinhId }}
+            >
               Nơi ở
             </Link>
           </li>
 
           <li className="nav-item">
-            <Link className="nav-link text-white header-home-link" to="/rooms">
+            <Link
+              className="nav-link text-white header-home-link"
+              to="/rooms/ho-chi-minh"
+              state={{ maViTri: hoChiMinhId }}
+            >
               Trải nghiệm
             </Link>
           </li>
 
           <li className="nav-item">
-            <Link className="nav-link text-white header-home-link" to="/rooms">
+            <Link
+              className="nav-link text-white header-home-link"
+              to="/rooms/ho-chi-minh"
+              state={{ maViTri: hoChiMinhId }}
+            >
               Trải nghiệm trực tuyến
             </Link>
           </li>
@@ -149,7 +232,8 @@ const HeaderHome = () => {
         <div className="d-flex align-items-center gap-3">
           <Link
             className="header-host-link fw-semibold small text-decoration-none d-none d-md-inline"
-            to="/rooms"
+            to="/rooms/ho-chi-minh"
+            state={{ maViTri: hoChiMinhId }}
           >
             Đón tiếp khách
           </Link>
@@ -211,7 +295,7 @@ const HeaderPages = () => {
         <div className="d-flex align-items-center gap-3">
           <Link
             className="d-none d-md-inline small fw-medium text-dark text-decoration-none"
-            to="/profile"
+            to="/"
           >
             Trở thành chủ nhà
           </Link>

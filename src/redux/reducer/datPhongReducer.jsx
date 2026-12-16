@@ -8,6 +8,7 @@ import {
 
 const initialState = {
   arrBookedRoom: [],
+  arrRentedRoom: [],
 };
 
 const datPhongReducer = createSlice({
@@ -21,10 +22,14 @@ const datPhongReducer = createSlice({
     addBookedRoomRedux: (state, action) => {
       state.arrBookedRoom.push(action.payload);
     },
+
+    setRentedRoomRedux: (state, action) => {
+      state.arrRentedRoom = action.payload;
+    },
   },
 });
 
-export const { setBookedRoomRedux, addBookedRoomRedux } =
+export const { setBookedRoomRedux, addBookedRoomRedux, setRentedRoomRedux } =
   datPhongReducer.actions;
 
 export default datPhongReducer.reducer;
@@ -63,7 +68,37 @@ export const datPhongMiddlew = (bookingData) => {
 
       dispatch(actionPayload);
     } catch (error) {
-      console.log("Lỗi API đặt phòng:", error.response?.data || error);
+      throw new Error(
+        error.response?.data?.content ||
+          error.response?.data?.message ||
+          "Đặt phòng thất bại!",
+      );
+    }
+  };
+};
+
+export const getDSPhongDaThueMiddlew = (maNguoiDung) => {
+  return async (dispatch) => {
+    try {
+      const result = await axios.get(
+        `${API_URL}/dat-phong/lay-theo-nguoi-dung/${maNguoiDung}`,
+        {
+          headers: {
+            Accept: "application/json",
+            tokenCybersoft: TOKEN_CYBERSOFT,
+          },
+        },
+      );
+
+      const actionPayload = setRentedRoomRedux(result.data.content);
+
+      dispatch(actionPayload);
+    } catch (error) {
+      throw new Error(
+        error.response?.data?.content ||
+          error.response?.data?.message ||
+          error.message,
+      );
     }
   };
 };

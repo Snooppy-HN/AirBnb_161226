@@ -1,7 +1,136 @@
 import React from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { useFormik } from "formik";
+import * as Yup from "yup";
+import useRedux from "../customhooks/useRedux";
+import PasswordField from "../components/PasswordField";
+import FacebookLogin from "@inkarnaterpg/react-facebook-login/render-props";
+import { registerApi, facebookLoginApi } from "../redux/reducer/userReducer";
 
 const RegisterPage = () => {
+  const { dispatch } = useRedux();
+  const navigate = useNavigate();
+
+  const FormikRegister = useFormik({
+    initialValues: {
+      name: "",
+      email: "",
+      phone: "",
+      birthday: "",
+      gender: null,
+      password: "",
+      passwordConfirm: "",
+      acceptedTerms: false,
+    },
+
+    validationSchema: Yup.object({
+      name: Yup.string()
+        .trim()
+        .required("Họ tên không được để trống")
+        .matches(
+          /^(?!.*\d)(?!.* {2,})[\p{L}]+(?: [\p{L}]+)*$/u,
+          "Họ tên phải là kí tự chữ",
+        ),
+
+      email: Yup.string()
+        .trim()
+        .required("Email không được để trống")
+        .email("Email không hợp lệ"),
+
+      phone: Yup.string()
+        .trim()
+        .required("Số điện thoại không được để trống")
+        .matches(
+          /^(\+84|0)\d{9}$/,
+          "Số điện thoại phải có 10 số và bắt đầu bằng số 0 hoặc +84",
+        ),
+
+      birthday: Yup.string().required("Vui lòng chọn ngày sinh"),
+
+      gender: Yup.boolean().nullable().required("Vui lòng chọn giới tính"),
+
+      password: Yup.string()
+        .required("Mật khẩu không được để trống")
+        .matches(
+          /^(?=.*[A-Z])(?=.*[!@#$%^&*])(?=.*[0-9])(?=.*[a-z]).{8,}$/,
+          "Mật khẩu cần ít nhất 8 ký tự, gồm chữ hoa, chữ thường, số và ký tự đặc biệt",
+        ),
+
+      passwordConfirm: Yup.string()
+        .required("Vui lòng nhập lại mật khẩu")
+        .oneOf([Yup.ref("password")], "Mật khẩu nhập lại không khớp"),
+
+      acceptedTerms: Yup.boolean().oneOf(
+        [true],
+        "Bạn cần đồng ý với điều khoản sử dụng",
+      ),
+    }),
+
+    onSubmit: async (values, { setStatus, setFieldError }) => {
+      setStatus(null);
+
+      const userData = {
+        name: values.name.trim(),
+        email: values.email.trim(),
+        password: values.password,
+        phone: values.phone.trim(),
+        birthday: values.birthday,
+        gender: values.gender,
+      };
+
+      try {
+        const result = await dispatch(registerApi(userData));
+
+        console.log("Kết quả đăng ký:", result);
+
+        navigate("/login", {
+          replace: true,
+          state: {
+            email: userData.email,
+            message: "Đăng ký tài khoản thành công! Vui lòng đăng nhập.",
+          },
+        });
+      } catch (error) {
+        const errorMessage =
+          error.message || "Đăng ký thất bại. Vui lòng thử lại!";
+
+        setStatus({ error: errorMessage });
+
+        if (errorMessage.toLowerCase().includes("email")) {
+          setFieldError("email", errorMessage);
+        }
+
+        console.log("Đăng ký thất bại:", errorMessage);
+      }
+    },
+  });
+
+  const responseFacebook = async (response) => {
+    FormikRegister.setStatus(null);
+
+    if (!response?.accessToken) {
+      FormikRegister.setStatus({
+        error:
+          response?.status === "unknown"
+            ? "Bạn đã hủy đăng nhập Facebook hoặc chưa cấp quyền."
+            : "Không lấy được Facebook Access Token!",
+      });
+      return;
+    }
+
+    try {
+      const userInfo = await dispatch(facebookLoginApi(response.accessToken));
+
+      navigate(userInfo.role === "ADMIN" ? "/admin" : "/profile", {
+        replace: true,
+      });
+    } catch (error) {
+      FormikRegister.setStatus({
+        error: error.message || "Đăng ký bằng Facebook thất bại!",
+      });
+    }
+  };
+
   return (
     <main className="container-fluid p-0">
       <div className="row g-0 register-page-row">
@@ -30,13 +159,22 @@ const RegisterPage = () => {
             Đăng nhập
           </Link>
 
-          <form className="register-form position-relative mt-4">
+          <form
+            className="register-form position-relative mt-4"
+            onSubmit={FormikRegister.handleSubmit}
+          >
             <h1 className="register-title mb-2">Tạo tài khoản</h1>
 
             <p className="register-lead mb-4">
               Chưa có tài khoản? Tạo tài khoản để đặt phòng, lưu yêu thích và
               khám phá nhiều hơn.
             </p>
+
+            {FormikRegister.status?.error && (
+              <div className="alert alert-danger rounded-3" role="alert">
+                {FormikRegister.status.error}
+              </div>
+            )}
 
             <div className="position-relative mb-3">
               <i
@@ -47,14 +185,20 @@ const RegisterPage = () => {
               <input
                 className="form-control register-control"
                 id="regName"
-                name="fullName"
+                name="name"
                 type="text"
                 placeholder="Họ và tên"
                 autoComplete="name"
-                required
+                value={FormikRegister.values.name}
+                onChange={FormikRegister.handleChange}
+                onBlur={FormikRegister.handleBlur}
               />
-
-              <p className="small text-danger mb-0" />
+              
+              {FormikRegister.touched.name && FormikRegister.errors.name && (
+                <p className="small text-danger mb-0">
+                  {FormikRegister.errors.name}
+                </p>
+              )}
             </div>
 
             <div className="position-relative mb-3">
@@ -62,7 +206,6 @@ const RegisterPage = () => {
                 className="fa-solid fa-envelope register-field-icon"
                 aria-hidden="true"
               />
-
               <input
                 className="form-control register-control"
                 id="regEmail"
@@ -70,10 +213,15 @@ const RegisterPage = () => {
                 type="email"
                 placeholder="Email"
                 autoComplete="email"
-                required
+                value={FormikRegister.values.email}
+                onChange={FormikRegister.handleChange}
+                onBlur={FormikRegister.handleBlur}
               />
-
-              <p className="small text-danger mb-0" />
+              {FormikRegister.touched.email && FormikRegister.errors.email && (
+                <p className="small text-danger mb-0">
+                  {FormikRegister.errors.email}
+                </p>
+              )}
             </div>
 
             <div className="position-relative mb-3">
@@ -81,7 +229,6 @@ const RegisterPage = () => {
                 className="fa-solid fa-phone register-field-icon"
                 aria-hidden="true"
               />
-
               <input
                 className="form-control register-control"
                 id="phone"
@@ -89,10 +236,15 @@ const RegisterPage = () => {
                 type="tel"
                 placeholder="Số điện thoại"
                 autoComplete="tel"
-                required
+                value={FormikRegister.values.phone}
+                onChange={FormikRegister.handleChange}
+                onBlur={FormikRegister.handleBlur}
               />
-
-              <p className="small text-danger mb-0" />
+              {FormikRegister.touched.phone && FormikRegister.errors.phone && (
+                <p className="small text-danger mb-0">
+                  {FormikRegister.errors.phone}
+                </p>
+              )}
             </div>
 
             <div className="row g-3 mb-3">
@@ -105,12 +257,22 @@ const RegisterPage = () => {
 
                   <input
                     className="form-control register-control"
-                    id="ns"
-                    name="ngaySinh"
+                    id="birthday"
+                    name="birthday"
                     type="date"
                     aria-label="Ngày sinh"
+                    value={FormikRegister.values.birthday}
+                    onChange={FormikRegister.handleChange}
+                    onBlur={FormikRegister.handleBlur}
                   />
                 </div>
+
+                {FormikRegister.touched.birthday &&
+                  FormikRegister.errors.birthday && (
+                    <p className="small text-danger mb-0">
+                      {FormikRegister.errors.birthday}
+                    </p>
+                  )}
               </div>
 
               <div className="col-6 col-sm-6">
@@ -120,11 +282,13 @@ const RegisterPage = () => {
                     className="btn-check"
                     name="gender"
                     id="genderMale"
-                    value="true"
+                    checked={FormikRegister.values.gender === true}
+                    onChange={() =>
+                      FormikRegister.setFieldValue("gender", true)
+                    }
+                    onBlur={FormikRegister.handleBlur}
                     autoComplete="off"
-                    required
                   />
-
                   <label
                     className="btn btn-outline-secondary flex-fill gender-option"
                     htmlFor="genderMale"
@@ -138,11 +302,13 @@ const RegisterPage = () => {
                     className="btn-check"
                     name="gender"
                     id="genderFemale"
-                    value="false"
+                    checked={FormikRegister.values.gender === false}
+                    onChange={() =>
+                      FormikRegister.setFieldValue("gender", false)
+                    }
+                    onBlur={FormikRegister.handleBlur}
                     autoComplete="off"
-                    required
                   />
-
                   <label
                     className="btn btn-outline-secondary flex-fill gender-option"
                     htmlFor="genderFemale"
@@ -151,56 +317,53 @@ const RegisterPage = () => {
                     Nữ
                   </label>
                 </div>
+                {FormikRegister.touched.gender &&
+                  FormikRegister.errors.gender && (
+                    <p className="small text-danger mb-0">
+                      {FormikRegister.errors.gender}
+                    </p>
+                  )}
               </div>
             </div>
 
-            <div className="position-relative mb-3">
-              <i
-                className="fa-solid fa-lock register-field-icon"
-                aria-hidden="true"
-              />
+            <PasswordField
+              id="regPassword"
+              name="password"
+              placeholder="Mật khẩu"
+              autoComplete="new-password"
+              value={FormikRegister.values.password}
+              onChange={FormikRegister.handleChange}
+              onBlur={FormikRegister.handleBlur}
+              error={
+                FormikRegister.touched.password &&
+                FormikRegister.errors.password
+              }
+            />
 
-              <input
-                className="form-control register-control"
-                id="regPassword"
-                name="password"
-                type="password"
-                placeholder="Mật khẩu"
-                autoComplete="new-password"
-                minLength={6}
-                required
-              />
-
-              <p className="small text-danger mb-0" />
-            </div>
-
-            <div className="position-relative mb-3">
-              <i
-                className="fa-solid fa-lock register-field-icon"
-                aria-hidden="true"
-              />
-
-              <input
-                className="form-control register-control"
-                id="regPassword2"
-                name="password_confirmation"
-                type="password"
-                placeholder="Nhập lại mật khẩu"
-                autoComplete="new-password"
-                required
-              />
-
-              <p className="small text-danger mb-0" />
-            </div>
+            <PasswordField
+              id="regPassword2"
+              name="passwordConfirm"
+              placeholder="Nhập lại mật khẩu"
+              autoComplete="new-password"
+              value={FormikRegister.values.passwordConfirm}
+              onChange={FormikRegister.handleChange}
+              onBlur={FormikRegister.handleBlur}
+              error={
+                FormikRegister.touched.passwordConfirm &&
+                FormikRegister.errors.passwordConfirm
+              }
+            />
 
             <div className="form-check d-flex align-items-start gap-2 ps-0 my-3">
               <input
                 className="form-check-input register-check ms-0 mt-1 flex-shrink-0"
                 type="checkbox"
                 id="regTerms"
-                required
+                name="acceptedTerms"
+                checked={FormikRegister.values.acceptedTerms}
+                onChange={FormikRegister.handleChange}
+                onBlur={FormikRegister.handleBlur}
               />
-
               <label
                 className="form-check-label small text-secondary"
                 htmlFor="regTerms"
@@ -216,6 +379,13 @@ const RegisterPage = () => {
                 .
               </label>
             </div>
+
+            {FormikRegister.touched.acceptedTerms &&
+              FormikRegister.errors.acceptedTerms && (
+                <p className="small text-danger mb-2">
+                  {FormikRegister.errors.acceptedTerms}
+                </p>
+              )}
 
             <button className="btn register-submit w-100" type="submit">
               Đăng ký
@@ -265,15 +435,38 @@ const RegisterPage = () => {
                 </svg>
               </button>
 
-              <button
-                type="button"
-                className="btn register-social d-flex align-items-center justify-content-center"
-                aria-label="Đăng ký bằng Facebook"
-              >
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="#1877F2">
-                  <path d="M14 8h2.2V5h-2.7C11 5 10 6.5 10 8.5V10H8v3h2v7h3v-7h2.3l.5-3H13V8.7c0-.5.2-.7 1-.7Z" />
-                </svg>
-              </button>
+              <FacebookLogin
+                appId="1088597931155576"
+                autoLoad={false}
+                version="27.0"
+                responseType="token"
+                fields="name,email,picture"
+                scope="public_profile,email"
+                callback={responseFacebook}
+                onFailure={() =>
+                  FormikRegister.setStatus({
+                    error: "Không thể kết nối với Facebook. Vui lòng thử lại!",
+                  })
+                }
+                render={(renderProps) => (
+                  <button
+                    type="button"
+                    className="btn register-social d-flex align-items-center justify-content-center"
+                    aria-label="Đăng ký bằng Facebook"
+                    onClick={renderProps.onClick}
+                    disabled={renderProps.isDisabled}
+                  >
+                    <svg
+                      width="22"
+                      height="22"
+                      viewBox="0 0 24 24"
+                      fill="#1877F2"
+                    >
+                      <path d="M14 8h2.2V5h-2.7C11 5 10 6.5 10 8.5V10H8v3h2v7h3v-7h2.3l.5-3H13V8.7c0-.5.2-.7 1-.7Z" />
+                    </svg>
+                  </button>
+                )}
+              />
             </div>
 
             <p className="text-center small text-secondary mt-4 mb-0">
