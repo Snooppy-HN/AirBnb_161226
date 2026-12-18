@@ -1,5 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { userAPI, getUserList, getErrorMessage } from "../../api/userAPI";
+import {
+  userAPI,
+  getUserList,
+  getTotalRows,
+  getErrorMessage,
+} from "../../api/userAPI";
 import UserForm from "./UserForm";
 import UserDetail from "./UserDetail";
 
@@ -18,7 +23,8 @@ const getId = (u) => u?.id ?? u?.maNguoiDung ?? u?._id;
 const getName = (u) =>
   u?.name ?? u?.hoTen ?? u?.tenNguoiDung ?? u?.fullName ?? "Chưa cập nhật";
 const getEmail = (u) => u?.email ?? u?.taiKhoan ?? "—";
-const getPhone = (u) => u?.phone ?? u?.soDienThoai ?? "—";
+const getPhone = (u) =>
+  u?.phone ?? u?.Phone ?? u?.phoneNumber ?? u?.soDienThoai ?? u?.mobile ?? "—";
 const getRole = (u) => u?.role ?? u?.loaiNguoiDung ?? "USER";
 const getAvatar = (u) => u?.avatar ?? u?.hinhAnh ?? u?.image ?? "";
 
@@ -41,470 +47,138 @@ const USER_PAGE_CSS = `
 .um-empty{min-height:175px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#9ba1ab;font-size:12px}.um-empty>i{font-size:24px;color:#c2c7cf}.um-empty strong{font-size:13px;color:#5c6470}.um-pagination{display:flex;align-items:center;justify-content:space-between;padding:14px 22px;color:#969ca6;font-size:11px;gap:12px}.um-pagination strong{color:#555d68}.um-pagination>div{display:flex;align-items:center;gap:9px}.um-pagination button{background:#fff;border:1px solid #e8eaf0;border-radius:7px;padding:7px 10px;color:#616975;font-size:11px;cursor:pointer}.um-pagination button:disabled{opacity:.4;cursor:not-allowed}.um-page-number{font-weight:700;color:#505762}.um-pagination button.um-page-active{background:#ff385c;border-color:#ff385c;color:#fff;font-weight:800}
 .um-modal-backdrop{position:fixed;inset:0;z-index:1000;background:#15192370;display:flex;align-items:center;justify-content:center;padding:18px;overflow-y:auto}.um-modal{width:min(650px,100%);max-height:calc(100vh - 36px);overflow-y:auto;background:#fff;border-radius:14px;box-shadow:0 25px 80px #10182840;padding:22px}.um-modal-head{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:1px solid #eff0f3;padding-bottom:15px;margin-bottom:17px}.um-eyebrow{font-size:9px;letter-spacing:1px;font-weight:800;color:#ff385c}.um-modal-head h2{font-size:19px;margin:6px 0 0;color:#272c35}.um-icon-btn{width:31px;height:31px;border:0;border-radius:8px;background:#f4f5f7;color:#606875;font-size:21px;cursor:pointer}.um-form{display:flex;flex-direction:column;gap:17px}.um-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}.um-field{display:flex;flex-direction:column;gap:6px;font-size:11px;font-weight:700;color:#4c535e}.um-field input,.um-field select{height:39px;border:1px solid #e5e8ed;border-radius:8px;padding:0 10px;outline:0;font:inherit;font-size:12px;color:#333b46;background:#fff}.um-field input:focus,.um-field select:focus{border-color:#ff8296;box-shadow:0 0 0 3px #ff385c12}.um-error{font-weight:500;color:#d9364e;font-size:10px}.um-modal-actions{display:flex;justify-content:flex-end;gap:9px;padding-top:8px}.um-detail-profile{display:flex;align-items:center;gap:13px;padding:4px 0 18px}.um-detail-avatar{width:56px;height:56px;border-radius:50%;background:#fff0f2;color:#e33c5a;display:grid;place-items:center;font-size:19px;overflow:hidden}.um-detail-profile h3{font-size:15px;margin:0 0 5px}.um-detail-profile span{font-size:12px;color:#9097a1}.um-detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 15px;border-top:1px solid #eff0f3}.um-detail-grid>div{padding:12px 0;border-bottom:1px solid #eff0f3}.um-detail-grid small{display:block;color:#9299a3;font-size:10px;margin-bottom:5px}.um-detail-grid strong{font-size:12px;color:#3d444e}.um-spin{animation:um-spin .8s linear infinite}@keyframes um-spin{to{transform:rotate(360deg)}}.um-loader{width:18px;height:18px;border:2px solid #eceef2;border-top-color:#ff385c;border-radius:50%;animation:um-spin .7s linear infinite}
 
-/* ================================
-   RESPONSIVE TABLET - IPAD
-================================ */
 @media (max-width: 1024px) {
-  .um-page {
-    padding: 24px 20px 34px;
-  }
-
-  .um-page-heading {
-    gap: 14px;
-  }
-
-  .um-stats {
-    gap: 12px;
-  }
-
-  .um-stat-card {
-    padding: 14px;
-    gap: 10px;
-  }
-
-  .um-stat-icon {
-    width: 36px;
-    height: 36px;
-    flex-shrink: 0;
-  }
-
-  .um-table th,
-  .um-table td {
-    padding: 11px 12px;
-  }
-
-  .um-table-wrap {
-    width: 100%;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: thin;
-  }
-
-  .um-table {
-    min-width: 760px;
-  }
+  .um-page{padding:24px 20px 34px}.um-page-heading{gap:14px}.um-stats{gap:12px}.um-stat-card{padding:14px;gap:10px}
+  .um-stat-icon{width:36px;height:36px;flex-shrink:0}.um-table th,.um-table td{padding:11px 12px}
+  .um-table-wrap{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin}.um-table{min-width:760px}
 }
-
-/* IPAD PORTRAIT / TABLET */
 @media (max-width: 850px) {
-  .um-page {
-    padding: 22px 16px 30px;
-  }
-
-  .um-page-heading {
-    align-items: flex-start;
-  }
-
-  .um-page-heading h1 {
-    font-size: 23px;
-  }
-
-  .um-stats {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 10px;
-  }
-
-  .um-stat-card {
-    padding: 12px;
-  }
-
-  .um-stat-card strong {
-    font-size: 19px;
-  }
-
-  .um-panel-heading {
-    padding: 17px 16px;
-  }
-
-  .um-toolbar {
-    padding: 0 16px 14px;
-  }
-
-  .um-search {
-    max-width: none;
-  }
-
-  .um-alert {
-    margin-left: 16px;
-    margin-right: 16px;
-  }
-
-  .um-pagination {
-    padding: 13px 16px;
-    flex-wrap: wrap;
-  }
-
-  .um-modal {
-    width: min(620px, 100%);
-  }
+  .um-page{padding:22px 16px 30px}.um-page-heading{align-items:flex-start}.um-page-heading h1{font-size:23px}
+  .um-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.um-stat-card{padding:12px}.um-stat-card strong{font-size:19px}
+  .um-panel-heading{padding:17px 16px}.um-toolbar{padding:0 16px 14px}.um-search{max-width:none}
+  .um-alert{margin-left:16px;margin-right:16px}.um-pagination{padding:13px 16px;flex-wrap:wrap}.um-modal{width:min(620px,100%)}
 }
-
-/* ================================
-   RESPONSIVE MOBILE - IPHONE
-================================ */
 @media (max-width: 620px) {
-  .um-page {
-    width: 100%;
-    min-width: 0;
-    padding: 20px 12px 28px;
-    overflow-x: hidden;
-  }
-
-  /* Tiêu đề */
-  .um-page-heading {
-    align-items: stretch;
-    flex-direction: column;
-    gap: 14px;
-    margin-bottom: 18px;
-  }
-
-  .um-page-heading h1 {
-    font-size: 22px;
-    line-height: 1.35;
-  }
-
-  .um-page-heading p {
-    font-size: 12px;
-    line-height: 1.6;
-  }
-
-  .um-page-heading > .um-btn {
-    width: 100%;
-    min-height: 42px;
-  }
-
-  /* Thẻ thống kê */
-  .um-stats {
-    grid-template-columns: 1fr;
-    gap: 10px;
-    margin-bottom: 16px;
-  }
-
-  .um-stat-card {
-    padding: 13px 14px;
-    min-height: 68px;
-  }
-
-  .um-stat-icon {
-    width: 39px;
-    height: 39px;
-  }
-
-  .um-stat-card strong {
-    font-size: 19px;
-  }
-
-  /* Khu vực bảng */
-  .um-panel {
-    border-radius: 10px;
-  }
-
-  .um-panel-heading {
-    padding: 15px 13px;
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 5px;
-  }
-
-  .um-panel-heading h2 {
-    font-size: 14px;
-  }
-
-  .um-toolbar {
-    padding: 0 13px 13px;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 10px;
-  }
-
-  .um-search {
-    width: 100%;
-    max-width: none;
-    height: 42px;
-  }
-
-  .um-search input {
-    font-size: 13px;
-  }
-
-  .um-search kbd {
-    display: none;
-  }
-
-  .um-result-count {
-    font-size: 11px;
-    white-space: normal;
-  }
-
-  /* Bảng cho phép vuốt ngang */
-  .um-table-wrap {
-    width: 100%;
-    overflow-x: auto;
-    overflow-y: hidden;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: thin;
-  }
-
-  .um-table {
-    min-width: 760px;
-  }
-
-  .um-table th {
-    padding: 12px 11px;
-    font-size: 10px;
-    white-space: nowrap;
-  }
-
-  .um-table td {
-    padding: 11px;
-    font-size: 11px;
-    white-space: nowrap;
-  }
-
-  .um-table th:first-child,
-  .um-table td:first-child {
-    padding-left: 13px;
-  }
-
-  .um-person {
-    min-width: 190px;
-  }
-
-  .um-person-avatar {
-    width: 34px;
-    height: 34px;
-  }
-
-  .um-row-actions {
-    gap: 6px;
-  }
-
-  .um-row-actions button {
-    width: 34px;
-    height: 34px;
-  }
-
-  /* Thông báo */
-  .um-alert {
-    margin-left: 13px;
-    margin-right: 13px;
-    align-items: flex-start;
-    line-height: 1.5;
-  }
-
-  /* Phân trang */
-  .um-pagination {
-    padding: 13px;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 12px;
-  }
-
-  .um-pagination > span {
-    line-height: 1.5;
-  }
-
-  .um-pagination > div {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 6px;
-  }
-
-  .um-pagination button {
-    min-width: 34px;
-    min-height: 34px;
-    padding: 7px 9px;
-  }
-
-  /* Form và chi tiết */
-  .um-modal-backdrop {
-    align-items: flex-start;
-    padding: 12px;
-    padding-top: max(12px, env(safe-area-inset-top));
-    padding-bottom: max(12px, env(safe-area-inset-bottom));
-  }
-
-  .um-modal {
-    width: 100%;
-    max-width: 100%;
-    max-height: calc(100dvh - 24px);
-    padding: 16px 14px;
-    border-radius: 12px;
-    margin: auto 0;
-  }
-
-  .um-modal-head h2 {
-    font-size: 17px;
-  }
-
-  .um-form {
-    gap: 14px;
-  }
-
-  .um-form-grid,
-  .um-detail-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .um-field input,
-  .um-field select {
-    width: 100%;
-    min-height: 42px;
-    font-size: 14px;
-  }
-
-  .um-modal-actions {
-    flex-direction: column-reverse;
-    gap: 8px;
-  }
-
-  .um-modal-actions .um-btn {
-    width: 100%;
-    min-height: 42px;
-  }
-
-  .um-detail-profile {
-    align-items: center;
-    gap: 11px;
-  }
-
-  .um-detail-avatar {
-    width: 50px;
-    height: 50px;
-    flex-shrink: 0;
-  }
+  .um-page{width:100%;min-width:0;padding:20px 12px 28px;overflow-x:hidden}
+  .um-page-heading{align-items:stretch;flex-direction:column;gap:14px;margin-bottom:18px}
+  .um-page-heading h1{font-size:22px;line-height:1.35}.um-page-heading p{font-size:12px;line-height:1.6}
+  .um-page-heading>.um-btn{width:100%;min-height:42px}.um-stats{grid-template-columns:1fr;gap:10px;margin-bottom:16px}
+  .um-stat-card{padding:13px 14px;min-height:68px}.um-stat-icon{width:39px;height:39px}.um-stat-card strong{font-size:19px}
+  .um-panel{border-radius:10px}.um-panel-heading{padding:15px 13px;align-items:flex-start;flex-direction:column;gap:5px}
+  .um-panel-heading h2{font-size:14px}.um-toolbar{padding:0 13px 13px;flex-direction:column;align-items:stretch;gap:10px}
+  .um-search{width:100%;max-width:none;height:42px}.um-search input{font-size:13px}.um-search kbd{display:none}
+  .um-result-count{font-size:11px;white-space:normal}.um-table-wrap{width:100%;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+  .um-table{min-width:760px}.um-table th{padding:12px 11px;font-size:10px;white-space:nowrap}.um-table td{padding:11px;font-size:11px;white-space:nowrap}
+  .um-table th:first-child,.um-table td:first-child{padding-left:13px}.um-person{min-width:190px}.um-person-avatar{width:34px;height:34px}
+  .um-row-actions{gap:6px}.um-row-actions button{width:34px;height:34px}.um-alert{margin-left:13px;margin-right:13px;align-items:flex-start;line-height:1.5}
+  .um-pagination{padding:13px;flex-direction:column;align-items:stretch;gap:12px}.um-pagination>span{line-height:1.5}
+  .um-pagination>div{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}.um-pagination button{min-width:34px;min-height:34px;padding:7px 9px}
+  .um-modal-backdrop{align-items:flex-start;padding:12px;padding-top:max(12px,env(safe-area-inset-top));padding-bottom:max(12px,env(safe-area-inset-bottom))}
+  .um-modal{width:100%;max-width:100%;max-height:calc(100dvh - 24px);padding:16px 14px;border-radius:12px;margin:auto 0}
+  .um-modal-head h2{font-size:17px}.um-form{gap:14px}.um-form-grid,.um-detail-grid{grid-template-columns:1fr}
+  .um-field input,.um-field select{width:100%;min-height:42px;font-size:14px}.um-modal-actions{flex-direction:column-reverse;gap:8px}
+  .um-modal-actions .um-btn{width:100%;min-height:42px}.um-detail-profile{align-items:center;gap:11px}.um-detail-avatar{width:50px;height:50px;flex-shrink:0}
 }
-
-/* ================================
-   IPHONE MÀN HÌNH NHỎ
-================================ */
 @media (max-width: 390px) {
-  .um-page {
-    padding: 17px 10px 24px;
-  }
-
-  .um-page-heading h1 {
-    font-size: 20px;
-  }
-
-  .um-stat-card {
-    padding: 11px;
-  }
-
-  .um-panel-heading {
-    padding: 13px 11px;
-  }
-
-  .um-toolbar {
-    padding-left: 11px;
-    padding-right: 11px;
-  }
-
-  .um-pagination {
-    padding: 11px;
-  }
-
-  .um-pagination > div {
-    gap: 4px;
-  }
-
-  .um-pagination button {
-    min-width: 31px;
-    padding: 6px 7px;
-    font-size: 10px;
-  }
-
-  .um-modal {
-    padding: 14px 12px;
-  }
+  .um-page{padding:17px 10px 24px}.um-page-heading h1{font-size:20px}.um-stat-card{padding:11px}.um-panel-heading{padding:13px 11px}
+  .um-toolbar{padding-left:11px;padding-right:11px}.um-pagination{padding:11px}.um-pagination>div{gap:4px}
+  .um-pagination button{min-width:31px;padding:6px 7px;font-size:10px}.um-modal{padding:14px 12px}
 }
-
-/* Thiết bị cảm ứng */
 @media (hover: none) and (pointer: coarse) {
-  .um-btn,
-  .um-row-actions button,
-  .um-pagination button,
-  .um-icon-btn {
-    -webkit-tap-highlight-color: transparent;
-    touch-action: manipulation;
-  }
-
-  .um-row-actions button {
-    min-width: 36px;
-    min-height: 36px;
-  }
+  .um-btn,.um-row-actions button,.um-pagination button,.um-icon-btn{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+  .um-row-actions button{min-width:36px;min-height:36px}
 }
-
 `;
 
 export default function UserManagement() {
   const [users, setUsers] = useState([]);
+  const [allUsersCache, setAllUsersCache] = useState(null);
   const [page, setPage] = useState(1);
   const [keyword, setKeyword] = useState("");
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [total, setTotal] = useState(0);
+  const [totalAccounts, setTotalAccounts] = useState(0);
   const [formUser, setFormUser] = useState(null);
   const [formOpen, setFormOpen] = useState(false);
   const [detailUser, setDetailUser] = useState(null);
 
-  // Tải toàn bộ danh sách từ API thật một lần. Tìm kiếm ở phía giao diện
-  // giúp tìm được cả email đầy đủ, một phần email như "gmail.com" và tên.
-  const loadUsers = useCallback(async () => {
-    setLoading(true);
-    setError("");
-    try {
-      const response = await userAPI.getAll();
-      const list = getUserList(response);
-      setUsers(list);
-    } catch (err) {
-      setError(String(getErrorMessage(err)));
-      setUsers([]);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  const loadUsers = useCallback(
+    async (currentPage, search, { forceRefresh = false } = {}) => {
+      setLoading(true);
+      setError("");
+      const trimmed = search.trim();
+
+      try {
+        if (!trimmed) {
+          const response = await userAPI.getPaged({
+            pageIndex: currentPage,
+            pageSize: PAGE_SIZE,
+            keyword: "",
+          });
+          const list = getUserList(response);
+          const pagedTotal = getTotalRows(response, list.length);
+          setUsers(list);
+          setTotal(pagedTotal);
+          setTotalAccounts(pagedTotal);
+          if (forceRefresh) setAllUsersCache(null);
+          return;
+        }
+
+        let sourceList = allUsersCache;
+        if (!sourceList || forceRefresh) {
+          const allResponse = await userAPI.getAll();
+          sourceList = getUserList(allResponse);
+          setAllUsersCache(sourceList);
+          setTotalAccounts(sourceList.length);
+        }
+
+        const needle = trimmed.toLocaleLowerCase("vi");
+        const matched = sourceList.filter((u) =>
+          [getName(u), getEmail(u), getPhone(u), getRole(u)]
+            .filter(Boolean)
+            .join(" ")
+            .toLocaleLowerCase("vi")
+            .includes(needle),
+        );
+
+        const totalPagesCalc = Math.max(
+          1,
+          Math.ceil(matched.length / PAGE_SIZE),
+        );
+        const clampedPage = Math.min(currentPage, totalPagesCalc);
+        const start = (clampedPage - 1) * PAGE_SIZE;
+
+        setUsers(matched.slice(start, start + PAGE_SIZE));
+        setTotal(matched.length);
+      } catch (err) {
+        setError(String(getErrorMessage(err)));
+        setUsers([]);
+        setTotal(0);
+      } finally {
+        setLoading(false);
+      }
+    },
+    [allUsersCache],
+  );
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
-      loadUsers();
-    }, 0);
+      loadUsers(page, keyword);
+    }, 350);
     return () => window.clearTimeout(timer);
-  }, [loadUsers]);
+  }, [page, keyword, loadUsers]);
 
-  const normalizedKeyword = keyword.trim().toLocaleLowerCase("vi");
-  const filteredUsers = useMemo(() => {
-    if (!normalizedKeyword) return users;
-    return users.filter((user) => {
-      const searchable = [
-        getName(user),
-        getEmail(user),
-        getPhone(user),
-        getRole(user),
-      ]
-        .filter(Boolean)
-        .join(" ")
-        .toLocaleLowerCase("vi");
-      return searchable.includes(normalizedKeyword);
-    });
-  }, [users, normalizedKeyword]);
-
-  const total = filteredUsers.length;
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const safePage = Math.min(page, totalPages);
-  const pageUsers = useMemo(() => {
-    const start = (safePage - 1) * PAGE_SIZE;
-    return filteredUsers.slice(start, start + PAGE_SIZE);
-  }, [filteredUsers, safePage]);
   const rangeStart = total === 0 ? 0 : (safePage - 1) * PAGE_SIZE + 1;
-  const rangeEnd = Math.min(safePage * PAGE_SIZE, total);
+  const rangeEnd = Math.min(safePage * PAGE_SIZE, total || users.length);
   const adminCount = useMemo(
     () =>
-      filteredUsers.filter((u) => String(getRole(u)).toUpperCase() === "ADMIN")
-        .length,
-    [filteredUsers],
+      users.filter((u) => String(getRole(u)).toUpperCase() === "ADMIN").length,
+    [users],
   );
 
   const openCreate = () => {
@@ -518,6 +192,7 @@ export default function UserManagement() {
 
   const handleSave = async (values) => {
     setSubmitting(true);
+    setError("");
     setNotice("");
     try {
       if (formUser) {
@@ -533,6 +208,8 @@ export default function UserManagement() {
         };
         await userAPI.update(id, payload);
         setNotice("Cập nhật người dùng thành công.");
+        setFormOpen(false);
+        await loadUsers(safePage, keyword, { forceRefresh: true });
       } else {
         const payload = {
           id: 0,
@@ -546,10 +223,10 @@ export default function UserManagement() {
         };
         await userAPI.create(payload);
         setNotice("Thêm người dùng thành công.");
+        setFormOpen(false);
+        setPage(1);
+        await loadUsers(1, keyword, { forceRefresh: true });
       }
-      setFormOpen(false);
-      if (!formUser) setPage(1);
-      await loadUsers();
     } catch (err) {
       setError(String(getErrorMessage(err)));
     } finally {
@@ -559,27 +236,32 @@ export default function UserManagement() {
 
   const handleDelete = async (user) => {
     const id = getId(user);
-    if (id == null)
+    if (id == null) {
       return setError("Không tìm thấy ID người dùng nên không thể xóa.");
+    }
     if (
       !window.confirm(
         `Bạn có chắc muốn xóa tài khoản “${getName(user)}” (ID: ${id}) không?`,
       )
-    )
+    ) {
       return;
+    }
     setError("");
     setNotice("");
     try {
       await userAPI.remove(id);
       setNotice("Xóa người dùng thành công.");
-      await loadUsers();
-      if (page > 1 && pageUsers.length === 1) setPage((current) => current - 1);
+      const nextPage =
+        users.length === 1 && safePage > 1 ? safePage - 1 : safePage;
+      setPage(nextPage);
+      await loadUsers(nextPage, keyword, { forceRefresh: true });
     } catch (err) {
       setError(String(getErrorMessage(err)));
     }
   };
 
-  const handleRefresh = () => loadUsers();
+  const handleRefresh = () =>
+    loadUsers(safePage, keyword, { forceRefresh: true });
 
   return (
     <>
@@ -604,8 +286,8 @@ export default function UserManagement() {
               <i className="fa-solid fa-users" />
             </div>
             <div>
-              <span>Người dùng phù hợp</span>
-              <strong>{loading ? "—" : filteredUsers.length}</strong>
+              <span>Người dùng trang này</span>
+              <strong>{loading ? "—" : users.length}</strong>
             </div>
           </article>
           <article className="um-stat-card">
@@ -613,7 +295,7 @@ export default function UserManagement() {
               <i className="fa-solid fa-user-shield" />
             </div>
             <div>
-              <span>Quản trị viên phù hợp</span>
+              <span>Quản trị viên trang này</span>
               <strong>{loading ? "—" : adminCount}</strong>
             </div>
           </article>
@@ -623,7 +305,7 @@ export default function UserManagement() {
             </div>
             <div>
               <span>Tổng tài khoản</span>
-              <strong>{loading ? "—" : users.length}</strong>
+              <strong>{loading ? "—" : totalAccounts || total}</strong>
             </div>
           </article>
         </div>
@@ -699,7 +381,7 @@ export default function UserManagement() {
                       </div>
                     </td>
                   </tr>
-                ) : filteredUsers.length === 0 ? (
+                ) : users.length === 0 ? (
                   <tr>
                     <td colSpan="6">
                       <div className="um-empty">
@@ -710,7 +392,7 @@ export default function UserManagement() {
                     </td>
                   </tr>
                 ) : (
-                  pageUsers.map((user, index) => {
+                  users.map((user, index) => {
                     const role = String(getRole(user)).toUpperCase();
                     return (
                       <tr key={getId(user) ?? `${getEmail(user)}-${index}`}>
