@@ -241,7 +241,7 @@ const IndexPage = () => {
           <div className="ratio ratio-21x9">
             <img
               className="w-100 px-4 pt-5 h-100 object-fit-cover"
-              src="/home-hero.png"
+              src={`${import.meta.env.BASE_URL}home-hero.png`}
               alt="Nhà gỗ giữa rừng"
             />
           </div>
@@ -305,7 +305,7 @@ const IndexPage = () => {
             >
               <div className="category-card-img ratio ratio-1x1">
                 <img
-                  src="/category-1.jpg"
+                  src={`${import.meta.env.BASE_URL}category-1.jpg`}
                   alt="Toàn bộ nhà"
                   className="w-100 h-100 object-fit-cover"
                 />
@@ -330,7 +330,7 @@ const IndexPage = () => {
             >
               <div className="category-card-img ratio ratio-1x1">
                 <img
-                  src="/category-2.jpg"
+                  src={`${import.meta.env.BASE_URL}category-2.jpg`}
                   alt="Chỗ ở độc đáo"
                   className="w-100 h-100 object-fit-cover"
                 />
@@ -354,7 +354,7 @@ const IndexPage = () => {
             >
               <div className="category-card-img ratio ratio-1x1">
                 <img
-                  src="/category-3.jpg"
+                  src={`${import.meta.env.BASE_URL}category-3.jpg`}
                   alt="Trang trại và thiên nhiên"
                   className="w-100 h-100 object-fit-cover"
                 />
@@ -379,7 +379,7 @@ const IndexPage = () => {
             >
               <div className="category-card-img ratio ratio-1x1">
                 <img
-                  src="/category-4.jpg"
+                  src={`${import.meta.env.BASE_URL}category-4.jpg`}
                   alt="Cho phép mang theo thú cưng"
                   className="w-100 h-100 object-fit-cover"
                 />
