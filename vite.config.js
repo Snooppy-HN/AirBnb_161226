@@ -3,7 +3,7 @@ import { defineConfig } from "vite";
 
 // https://vite.dev/config/
 export default defineConfig({
-  base: "/AirBnB_161226/",
+  base: "/AirBnb_161226/",
 
   devtools: {
     // Remove this `apply` property to enable devtools for build as well
